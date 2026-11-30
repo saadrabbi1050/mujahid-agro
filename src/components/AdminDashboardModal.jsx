@@ -44,6 +44,10 @@ export default function AdminDashboardModal({
   lang,
   products,
   orders,
+  isRefreshingOrders,
+  cloudConnected,
+  onAdminAuthenticated,
+  onRefreshOrders,
   onUpdateOrderStatus,
   onDeleteOrder,
   onSaveProduct,
@@ -68,10 +72,12 @@ export default function AdminDashboardModal({
 
   const handleLogin = (e) => {
     e.preventDefault();
-    if (pinInput.trim() === STORE_CONFIG.adminPin) {
+    const entered = pinInput.trim();
+    if (entered === STORE_CONFIG.adminPin) {
       setIsAuthenticated(true);
       setPinError('');
       setPinInput('');
+      onAdminAuthenticated?.(entered);
     } else {
       setPinError(t.admin.invalidPin);
     }
@@ -294,11 +300,34 @@ export default function AdminDashboardModal({
                 <h2 className="text-base sm:text-lg font-extrabold leading-tight">
                   {t.admin.dashboardTitle}
                 </h2>
-                <p className="text-[11px] text-brand-300">MujahidAgro • Pure &amp; Essentials</p>
+                <p className="text-[11px] text-brand-300 flex items-center gap-1.5">
+                  <span
+                    className={`inline-block w-2 h-2 rounded-full ${
+                      cloudConnected ? 'bg-emerald-400' : 'bg-honey-400'
+                    }`}
+                  />
+                  <span>
+                    {cloudConnected
+                      ? lang === 'bn'
+                        ? 'ক্লাউড ডাটাবেজ কানেক্টেড (লাইভ)'
+                        : 'Cloud Database Synced (Live)'
+                      : 'MujahidAgro • Pure & Essentials'}
+                  </span>
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={isRefreshingOrders}
+                onClick={onRefreshOrders}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-800 hover:bg-brand-700 text-brand-50 text-xs font-bold border border-brand-700 transition-colors disabled:opacity-60"
+              >
+                <RotateCcw className={`w-3.5 h-3.5 ${isRefreshingOrders ? 'animate-spin' : ''}`} />
+                <span>{lang === 'bn' ? 'রিফ্রেশ' : 'Refresh'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleLogout}

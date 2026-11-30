@@ -10,7 +10,7 @@ import {
   CreditCard,
   PackageX,
 } from 'lucide-react';
-import { findOrdersByQuery } from '../services/db';
+import { findOrdersByQueryAsync } from '../services/db';
 
 const STATUS_STEPS = ['Pending', 'Confirmed', 'Shipped', 'Delivered'];
 
@@ -18,17 +18,31 @@ export default function OrderTrackingModal({ isOpen, initialQuery, t, lang, onCl
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [hasSearched, setHasSearched] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const runSearch = async (searchTerm) => {
+    const trimmed = String(searchTerm || '').trim();
+    if (!trimmed) return;
+    setIsLoading(true);
+    try {
+      const matched = await findOrdersByQueryAsync(trimmed);
+      setResults(matched);
+      setHasSearched(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (isOpen) {
       if (initialQuery) {
         setQuery(initialQuery);
-        setResults(findOrdersByQuery(initialQuery));
-        setHasSearched(true);
+        runSearch(initialQuery);
       } else {
         setQuery('');
         setResults([]);
         setHasSearched(false);
+        setIsLoading(false);
       }
     }
   }, [isOpen, initialQuery]);
@@ -37,9 +51,7 @@ export default function OrderTrackingModal({ isOpen, initialQuery, t, lang, onCl
 
   const handleSearch = (e) => {
     e.preventDefault();
-    if (!query.trim()) return;
-    setResults(findOrdersByQuery(query));
-    setHasSearched(true);
+    runSearch(query);
   };
 
   const getStepIcon = (step) => {
@@ -100,9 +112,10 @@ export default function OrderTrackingModal({ isOpen, initialQuery, t, lang, onCl
             </div>
             <button
               type="submit"
-              className="px-6 py-3 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-bold text-sm shadow-sm transition-colors shrink-0"
+              disabled={isLoading}
+              className="px-6 py-3 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-bold text-sm shadow-sm transition-colors shrink-0 disabled:opacity-60"
             >
-              {t.tracking.searchBtn}
+              {isLoading ? (lang === 'bn' ? 'খোঁজা হচ্ছে...' : 'Searching...') : t.tracking.searchBtn}
             </button>
           </form>
 

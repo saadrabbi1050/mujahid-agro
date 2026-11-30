@@ -3,11 +3,13 @@ import { CheckCircle2, SearchX } from 'lucide-react';
 import { translations } from './i18n/translations';
 import {
   getProducts,
+  fetchProductsFromCloud,
   saveProduct,
   toggleProductStock,
   toggleProductComingSoon,
   deleteProduct,
   getOrders,
+  fetchOrdersFromCloud,
   createOrder,
   updateOrderStatus,
   deleteOrder,
@@ -47,11 +49,26 @@ export default function App() {
   const [isTrackOpen, setIsTrackOpen] = useState(false);
   const [trackInitialQuery, setTrackInitialQuery] = useState('');
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [activeAdminPin, setActiveAdminPin] = useState('');
+  const [isRefreshingOrders, setIsRefreshingOrders] = useState(false);
+  const [cloudConnected, setCloudConnected] = useState(false);
 
   // Subtle Toast Feedback
   const [toastMessage, setToastMessage] = useState('');
 
   const t = translations[lang] || translations.en;
+
+  useEffect(() => {
+    let mounted = true;
+    fetchProductsFromCloud().then((cloudProducts) => {
+      if (mounted && Array.isArray(cloudProducts) && cloudProducts.length > 0) {
+        setProducts(cloudProducts);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     saveLang(lang);
@@ -211,7 +228,7 @@ export default function App() {
 
   // Checkout Submission
   const handlePlaceOrder = async (orderPayload) => {
-    const { order, orders: updatedOrders } = createOrder(orderPayload);
+    const { order, orders: updatedOrders } = await createOrder(orderPayload);
     setOrders(updatedOrders);
 
     // Clear shopping cart if checkout was initiated from the cart drawer
@@ -229,29 +246,53 @@ export default function App() {
     setIsTrackOpen(true);
   };
 
-  // Admin CRUD Actions
-  const handleAdminUpdateOrderStatus = (orderId, newStatus) => {
-    setOrders(updateOrderStatus(orderId, newStatus));
+  // Admin Live Cloud Sync & CRUD Actions
+  const refreshCloudOrders = async (pinOverride) => {
+    const pinToUse = pinOverride || activeAdminPin;
+    if (!pinToUse) return;
+    setIsRefreshingOrders(true);
+    try {
+      const { orders: latestOrders, cloudConnected: isCloud } = await fetchOrdersFromCloud(pinToUse);
+      setOrders(latestOrders);
+      setCloudConnected(isCloud);
+    } finally {
+      setIsRefreshingOrders(false);
+    }
   };
 
-  const handleAdminDeleteOrder = (orderId) => {
-    setOrders(deleteOrder(orderId));
+  const handleAdminAuthenticated = (pin) => {
+    setActiveAdminPin(pin);
+    refreshCloudOrders(pin);
   };
 
-  const handleAdminSaveProduct = (productData) => {
-    setProducts(saveProduct(productData));
+  const handleAdminUpdateOrderStatus = async (orderId, newStatus) => {
+    const updated = await updateOrderStatus(orderId, newStatus, activeAdminPin);
+    setOrders(updated);
   };
 
-  const handleAdminToggleStock = (productId) => {
-    setProducts(toggleProductStock(productId));
+  const handleAdminDeleteOrder = async (orderId) => {
+    const updated = await deleteOrder(orderId, activeAdminPin);
+    setOrders(updated);
   };
 
-  const handleAdminToggleComingSoon = (productId) => {
-    setProducts(toggleProductComingSoon(productId));
+  const handleAdminSaveProduct = async (productData) => {
+    const updated = await saveProduct(productData, products, activeAdminPin);
+    setProducts(updated);
   };
 
-  const handleAdminDeleteProduct = (productId) => {
-    setProducts(deleteProduct(productId));
+  const handleAdminToggleStock = async (productId) => {
+    const updated = await toggleProductStock(productId, products, activeAdminPin);
+    setProducts(updated);
+  };
+
+  const handleAdminToggleComingSoon = async (productId) => {
+    const updated = await toggleProductComingSoon(productId, products, activeAdminPin);
+    setProducts(updated);
+  };
+
+  const handleAdminDeleteProduct = async (productId) => {
+    const updated = await deleteProduct(productId, products, activeAdminPin);
+    setProducts(updated);
   };
 
   const checkoutItems = directOrderItems || cart;
@@ -450,6 +491,10 @@ export default function App() {
         lang={lang}
         products={products}
         orders={orders}
+        isRefreshingOrders={isRefreshingOrders}
+        cloudConnected={cloudConnected}
+        onAdminAuthenticated={handleAdminAuthenticated}
+        onRefreshOrders={() => refreshCloudOrders()}
         onUpdateOrderStatus={handleAdminUpdateOrderStatus}
         onDeleteOrder={handleAdminDeleteOrder}
         onSaveProduct={handleAdminSaveProduct}
