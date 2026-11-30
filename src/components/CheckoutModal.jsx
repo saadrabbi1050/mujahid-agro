@@ -76,7 +76,7 @@ export default function CheckoutModal({
       setError(t.checkout.validation.phoneInvalid);
       return;
     }
-    if (!emailRegex.test(email.trim())) {
+    if (email.trim() && !emailRegex.test(email.trim())) {
       setError(t.checkout.validation.emailInvalid);
       return;
     }
@@ -200,13 +200,15 @@ export default function CheckoutModal({
               </div>
 
               {/* Invoice Email Dispatch Notice */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-medium">
-                <Mail className="w-4 h-4 text-brand-700 shrink-0" />
-                <span>
-                  {t.checkout.confirmation.invoiceSent}{' '}
-                  <strong className="text-stone-900">{confirmedOrder.customer.email}</strong>
-                </span>
-              </div>
+              {confirmedOrder.customer.email && (
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-medium">
+                  <Mail className="w-4 h-4 text-brand-700 shrink-0" />
+                  <span>
+                    {t.checkout.confirmation.invoiceSent}{' '}
+                    <strong className="text-stone-900">{confirmedOrder.customer.email}</strong>
+                  </span>
+                </div>
+              )}
 
               {/* Confirmation Summary Card */}
               <div className="text-left bg-stone-50 rounded-2xl border border-stone-200 p-4 space-y-3">
@@ -346,11 +348,10 @@ export default function CheckoutModal({
 
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1">
-                    {t.checkout.email} *
+                    {t.checkout.email}
                   </label>
                   <input
                     type="email"
-                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={t.checkout.emailPlaceholder}

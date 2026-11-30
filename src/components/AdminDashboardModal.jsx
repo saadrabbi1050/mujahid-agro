@@ -532,7 +532,9 @@ export default function AdminDashboardModal({
                               {order.customer.fullName}
                             </p>
                             <p className="text-stone-600">{order.customer.phone}</p>
-                            <p className="text-stone-500">{order.customer.email}</p>
+                            {order.customer.email && (
+                              <p className="text-stone-500">{order.customer.email}</p>
+                            )}
                             <p className="text-stone-700">{order.customer.address}</p>
                           </div>
 
@@ -565,8 +567,8 @@ export default function AdminDashboardModal({
                             <p className="text-stone-600">
                               Zone:{' '}
                               {order.deliveryArea === 'insideDhaka'
-                                ? 'Inside Dhaka (৳60)'
-                                : 'Outside Dhaka (৳120)'}
+                                ? 'Inside Dhaka (৳70)'
+                                : 'Outside Dhaka (৳130)'}
                             </p>
                             <p className="text-base font-extrabold text-brand-900 pt-1">
                               Grand Total: ৳{order.grandTotal}

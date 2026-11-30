@@ -175,8 +175,8 @@ export default function Hero({ t, lang, featuredProduct, onQuickView, onOpenTrac
                       </p>
                       <p className="text-[11px] font-semibold text-[#576B61]">
                         {lang === 'bn'
-                          ? 'ঢাকার ভেতরে ৳৬০ • সারা দেশে ৳১২০'
-                          : 'Inside Dhaka ৳60 • Nationwide ৳120'}
+                          ? 'ঢাকার ভেতরে ৳৭০ • সারা দেশে ৳১৩০'
+                          : 'Inside Dhaka ৳70 • Nationwide ৳130'}
                       </p>
                     </div>
                   </div>

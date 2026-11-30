@@ -25,6 +25,15 @@
 const EMAIL_LOG_KEY = 'mujahid_agro_email_logs_v1';
 
 export async function sendOrderConfirmationEmail(order) {
+  if (!order.customer?.email) {
+    return {
+      success: true,
+      skipped: true,
+      reason: 'optional-email-not-provided',
+      orderId: order.id,
+    };
+  }
+
   const itemsSummary = order.items
     .map(
       (item) =>
@@ -39,7 +48,7 @@ export async function sendOrderConfirmationEmail(order) {
     phone: order.customer.phone,
     address: order.customer.address,
     delivery_area:
-      order.deliveryArea === 'insideDhaka' ? 'Inside Dhaka (৳60)' : 'Outside Dhaka (৳120)',
+      order.deliveryArea === 'insideDhaka' ? 'Inside Dhaka (৳70)' : 'Outside Dhaka (৳130)',
     payment_method:
       order.paymentMethod === 'BKASH'
         ? `bKash Manual (TrxID: ${order.bkashDetails?.trxId || 'N/A'})`

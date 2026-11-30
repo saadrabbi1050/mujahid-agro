@@ -6,8 +6,8 @@ export const STORE_CONFIG = {
   bkashNumber: '01836-667692',
   supportEmail: 'orders@mujahidagro.com',
   deliveryFees: {
-    insideDhaka: 60,
-    outsideDhaka: 120,
+    insideDhaka: 70,
+    outsideDhaka: 130,
   },
   adminPin: 'admin123',
 };
