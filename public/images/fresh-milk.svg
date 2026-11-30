@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#FDFCF9"/>
+      <stop offset="65%" stop-color="#F2EFE8"/>
+      <stop offset="100%" stop-color="#E5E0D5"/>
+    </radialGradient>
+    <linearGradient id="surfaceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ECE7DC"/>
+      <stop offset="100%" stop-color="#DDD6C7"/>
+    </linearGradient>
+    <linearGradient id="milkBody" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EFECE4"/>
+      <stop offset="18%" stop-color="#FFFFFF"/>
+      <stop offset="52%" stop-color="#FDFBF5"/>
+      <stop offset="82%" stop-color="#F3EFE6"/>
+      <stop offset="100%" stop-color="#E3DDD0"/>
+    </linearGradient>
+    <linearGradient id="glassEdge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D7E4E8" stop-opacity="0.55"/>
+      <stop offset="15%" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="85%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#B9CDD3" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="capGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14532D"/>
+      <stop offset="28%" stop-color="#1F7A43"/>
+      <stop offset="68%" stop-color="#166534"/>
+      <stop offset="100%" stop-color="#0D3B1E"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ADE80"/>
+      <stop offset="55%" stop-color="#16A34A"/>
+      <stop offset="100%" stop-color="#14532D"/>
+    </linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="leafBlur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+
+  <!-- Studio Backdrop -->
+  <rect width="800" height="800" fill="url(#bgGlow)"/>
+  <!-- Table Surface -->
+  <rect y="585" width="800" height="215" fill="url(#surfaceGrad)"/>
+  <line x1="0" y1="585" x2="800" y2="585" stroke="#D8D1C2" stroke-width="2"/>
+
+  <!-- Soft Botanical Grass Accent in Background -->
+  <g opacity="0.55" filter="url(#leafBlur)">
+    <path d="M585 595 C595 470, 645 360, 710 295 C670 390, 635 485, 622 595 Z" fill="url(#leafGrad)"/>
+    <path d="M560 595 C548 485, 578 395, 625 335 C598 420, 582 505, 584 595 Z" fill="#15803D"/>
+    <path d="M180 595 C155 510, 120 445, 78 395 C128 445, 170 515, 206 595 Z" fill="#22C55E"/>
+  </g>
+
+  <!-- Contact & Ambient Shadows -->
+  <ellipse cx="400" cy="662" rx="150" ry="26" fill="#6B6251" opacity="0.22" filter="url(#softShadow)"/>
+  <ellipse cx="400" cy="655" rx="112" ry="15" fill="#4A4336" opacity="0.18"/>
+  <ellipse cx="222" cy="666" rx="68" ry="14" fill="#6B6251" opacity="0.18" filter="url(#softShadow)"/>
+
+  <!-- Companion Ceramic Glass of Fresh Milk -->
+  <g transform="translate(155, 500)">
+    <path d="M18 12 L116 12 L104 158 C103 166, 94 170, 67 170 C40 170, 31 166, 30 158 Z" fill="#E8EEF0" opacity="0.55" stroke="#FFFFFF" stroke-width="2.5"/>
+    <path d="M23 36 L111 36 L101 154 C100 160, 91 164, 67 164 C43 164, 34 160, 33 154 Z" fill="url(#milkBody)"/>
+    <ellipse cx="67" cy="36" rx="44" ry="8.5" fill="#FFFDF8" stroke="#EAE4D8" stroke-width="1.5"/>
+    <ellipse cx="67" cy="12" rx="49" ry="9" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.85"/>
+    <path d="M32 24 L40 152" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  <!-- Main Glass Dairy Milk Bottle -->
+  <g transform="translate(275, 118)">
+    <!-- Outer Glass Bottle Silhouette -->
+    <path d="M84 36 L166 36 L166 95 C166 132, 232 162, 232 232 L232 505 C232 528, 210 538, 125 538 C40 538, 18 528, 18 505 L18 232 C18 162, 84 132, 84 95 Z"
+          fill="#EBF2F4" stroke="#D1DFE3" stroke-width="3"/>
+
+    <!-- Pure Creamy Milk Inside -->
+    <path d="M90 108 C90 144, 26 172, 26 234 L26 498 C26 518, 48 528, 125 528 C202 528, 224 518, 224 498 L224 234 C224 172, 160 144, 160 108 Z"
+          fill="url(#milkBody)"/>
+
+    <!-- Rich Natural Cream Layer Top -->
+    <path d="M90 106 L160 106 L160 128 C160 135, 90 135, 90 128 Z" fill="#FFF9E8"/>
+    <ellipse cx="125" cy="106" rx="35" ry="7" fill="#FFFDF7" stroke="#EDE5D2" stroke-width="1.5"/>
+
+    <!-- Minimal Organic Paper Collar Band -->
+    <path d="M24 282 C55 294, 195 294, 226 282 L226 392 C195 404, 55 404, 24 392 Z" fill="#FAF8F2" stroke="#E5DFD2" stroke-width="1.5"/>
+    <path d="M24 294 C55 306, 195 306, 226 294" fill="none" stroke="#166534" stroke-width="3" opacity="0.85"/>
+    <path d="M24 380 C55 392, 195 392, 226 380" fill="none" stroke="#D97706" stroke-width="2" opacity="0.75"/>
+    <!-- Minimal Leaf Emblem on Bottle Band -->
+    <g transform="translate(125, 340)">
+      <circle r="24" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.5"/>
+      <path d="M-9 8 C-10 -6, 2 -14, 11 -11 C12 2, 1 11, -9 8 Z" fill="#166534"/>
+      <path d="M-9 8 C-2 2, 4 -3, 10 -10" stroke="#DCFCE7" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+
+    <!-- Glass Specular Reflections -->
+    <path d="M84 36 L166 36 L166 95 C166 132, 232 162, 232 232 L232 505 C232 528, 210 538, 125 538 C40 538, 18 528, 18 505 L18 232 C18 162, 84 132, 84 95 Z"
+          fill="url(#glassEdge)"/>
+    <path d="M44 235 L44 495" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity="0.58"/>
+    <path d="M62 248 L62 480" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+    <path d="M206 238 L206 490" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.32"/>
+
+    <!-- Bottle Rim & Deep Green Metal Lid -->
+    <rect x="76" y="10" width="98" height="36" rx="10" fill="url(#capGrad)"/>
+    <rect x="82" y="16" width="86" height="6" rx="3" fill="#4ADE80" opacity="0.28"/>
+    <line x1="78" y1="38" x2="172" y2="38" stroke="#0A2E17" stroke-width="2"/>
+  </g>
+</svg>

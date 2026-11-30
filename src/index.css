@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Muspana Gomati';
+  src: url('./assets/fonts/MuspanaGomati-Regular.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Muspana Gomati';
+  src: url('./assets/fonts/MuspanaGomati-Italic.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+@layer base {
+  html {
+    font-family: 'Muspana Gomati', 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #FAFAF7;
+    color: #111D17;
+    min-height: 100vh;
+  }
+}
+
+/* Custom subtle scrollbars for drawers and admin tables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4F5F0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C6D6CE;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8EC1A7;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in-scale {
+  animation: fadeInScale 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Pro-grade WhatsApp Floating Button Micro-Animations */
+@keyframes waRipple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes waIconNudge {
+  0%, 78%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  82% {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  86% {
+    transform: rotate(10deg) scale(1.1);
+  }
+  90% {
+    transform: rotate(-6deg) scale(1.05);
+  }
+  94% {
+    transform: rotate(3deg) scale(1.02);
+  }
+}
+
+@keyframes waGentleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.animate-wa-ripple {
+  animation: waRipple 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.animate-wa-ripple-delay {
+  animation: waRipple 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.4s infinite;
+}
+
+.animate-wa-nudge {
+  animation: waIconNudge 4.6s ease-in-out infinite;
+}
+
+.animate-wa-float {
+  animation: waGentleFloat 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wa-ripple,
+  .animate-wa-ripple-delay,
+  .animate-wa-nudge,
+  .animate-wa-float {
+    animation: none;
+  }
+}

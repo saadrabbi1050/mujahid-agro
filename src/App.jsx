@@ -1,0 +1,466 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { CheckCircle2, SearchX } from 'lucide-react';
+import { translations } from './i18n/translations';
+import {
+  getProducts,
+  saveProduct,
+  toggleProductStock,
+  toggleProductComingSoon,
+  deleteProduct,
+  getOrders,
+  createOrder,
+  updateOrderStatus,
+  getSavedCart,
+  saveCart,
+  getSavedLang,
+  saveLang,
+} from './services/db';
+import { sendOrderConfirmationEmail } from './services/email';
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import ProductCard from './components/ProductCard';
+import ProductQuickViewModal from './components/ProductQuickViewModal';
+import CartDrawer from './components/CartDrawer';
+import CheckoutModal from './components/CheckoutModal';
+import OrderTrackingModal from './components/OrderTrackingModal';
+import TrustAndReviews from './components/TrustAndReviews';
+import AdminDashboardModal from './components/AdminDashboardModal';
+
+export default function App() {
+  const [lang, setLang] = useState(() => getSavedLang());
+  const [products, setProducts] = useState(() => getProducts());
+  const [orders, setOrders] = useState(() => getOrders());
+  const [cart, setCart] = useState(() => getSavedCart());
+
+  // Storefront UI State
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // Checkout Modal State (supports either full cart or single direct-order item)
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [directOrderItems, setDirectOrderItems] = useState(null);
+
+  // Order Tracking & Admin Modals
+  const [isTrackOpen, setIsTrackOpen] = useState(false);
+  const [trackInitialQuery, setTrackInitialQuery] = useState('');
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
+
+  // Subtle Toast Feedback
+  const [toastMessage, setToastMessage] = useState('');
+
+  const t = translations[lang] || translations.en;
+
+  useEffect(() => {
+    saveLang(lang);
+    document.documentElement.lang = lang === 'bn' ? 'bn' : 'en';
+  }, [lang]);
+
+  useEffect(() => {
+    saveCart(cart);
+  }, [cart]);
+
+  // Hidden Admin Access: URL hash (#admin / ?admin=1) + Keyboard shortcut (Ctrl+Shift+A)
+  useEffect(() => {
+    const checkUrlAdminTrigger = () => {
+      const hash = window.location.hash.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      if (hash === '#admin' || params.get('admin') === '1') {
+        setIsAdminOpen(true);
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setIsAdminOpen(true);
+      }
+    };
+
+    checkUrlAdminTrigger();
+    window.addEventListener('hashchange', checkUrlAdminTrigger);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('hashchange', checkUrlAdminTrigger);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const handleCloseAdmin = () => {
+    setIsAdminOpen(false);
+    if (
+      window.location.hash.toLowerCase() === '#admin' ||
+      new URLSearchParams(window.location.search).get('admin') === '1'
+    ) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  };
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? '' : prev));
+    }, 2400);
+  };
+
+  const toggleLanguage = () => {
+    setLang((prev) => (prev === 'en' ? 'bn' : 'en'));
+  };
+
+  // Filtered Products for Storefront Grid
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return products.filter((product) => {
+      const matchesCategory = activeCategory === 'all' || product.category === activeCategory;
+      const matchesSearch =
+        !q ||
+        product.nameEn.toLowerCase().includes(q) ||
+        product.nameBn.toLowerCase().includes(q) ||
+        product.descriptionEn.toLowerCase().includes(q) ||
+        product.descriptionBn.toLowerCase().includes(q);
+      return matchesCategory && matchesSearch;
+    });
+  }, [products, activeCategory, searchQuery]);
+
+  const featuredProduct = useMemo(
+    () => products.find((p) => p.featured) || products[0] || null,
+    [products]
+  );
+
+  const totalCartItems = useMemo(
+    () => cart.reduce((sum, item) => sum + item.quantity, 0),
+    [cart]
+  );
+
+  // Cart Actions
+  const handleAddToCart = (product, variation, quantity = 1) => {
+    setCart((prev) => {
+      const existingIndex = prev.findIndex(
+        (item) => item.productId === product.id && item.variationId === variation.id
+      );
+      if (existingIndex > -1) {
+        return prev.map((item, idx) =>
+          idx === existingIndex ? { ...item, quantity: item.quantity + quantity } : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          productId: product.id,
+          nameEn: product.nameEn,
+          nameBn: product.nameBn,
+          variationId: variation.id,
+          variationLabel: variation.label,
+          price: variation.price,
+          quantity,
+          image: product.image,
+        },
+      ];
+    });
+    const label = lang === 'bn' ? product.nameBn : product.nameEn;
+    showToast(`${label} (${variation.label}) — ${t.shop.addedToast}`);
+  };
+
+  const handleDirectOrder = (product, variation, quantity = 1) => {
+    setDirectOrderItems([
+      {
+        productId: product.id,
+        nameEn: product.nameEn,
+        nameBn: product.nameBn,
+        variationId: variation.id,
+        variationLabel: variation.label,
+        price: variation.price,
+        quantity,
+        image: product.image,
+      },
+    ]);
+    setIsCheckoutOpen(true);
+  };
+
+  const handleProceedCartCheckout = () => {
+    setIsCartOpen(false);
+    setDirectOrderItems(null);
+    setIsCheckoutOpen(true);
+  };
+
+  const handleUpdateCartQty = (productId, variationId, newQty) => {
+    if (newQty <= 0) {
+      handleRemoveCartItem(productId, variationId);
+      return;
+    }
+    setCart((prev) =>
+      prev.map((item) =>
+        item.productId === productId && item.variationId === variationId
+          ? { ...item, quantity: newQty }
+          : item
+      )
+    );
+  };
+
+  const handleRemoveCartItem = (productId, variationId) => {
+    setCart((prev) =>
+      prev.filter((item) => !(item.productId === productId && item.variationId === variationId))
+    );
+  };
+
+  const handleClearCart = () => {
+    setCart([]);
+  };
+
+  // Checkout Submission
+  const handlePlaceOrder = async (orderPayload) => {
+    const { order, orders: updatedOrders } = createOrder(orderPayload);
+    setOrders(updatedOrders);
+
+    // Clear shopping cart if checkout was initiated from the cart drawer
+    if (!directOrderItems) {
+      setCart([]);
+    }
+
+    // Dispatch order invoice email (EmailJS / Resend ready)
+    await sendOrderConfirmationEmail(order);
+    return order;
+  };
+
+  const handleOpenTrackWithId = (orderId = '') => {
+    setTrackInitialQuery(orderId);
+    setIsTrackOpen(true);
+  };
+
+  // Admin CRUD Actions
+  const handleAdminUpdateOrderStatus = (orderId, newStatus) => {
+    setOrders(updateOrderStatus(orderId, newStatus));
+  };
+
+  const handleAdminSaveProduct = (productData) => {
+    setProducts(saveProduct(productData));
+  };
+
+  const handleAdminToggleStock = (productId) => {
+    setProducts(toggleProductStock(productId));
+  };
+
+  const handleAdminToggleComingSoon = (productId) => {
+    setProducts(toggleProductComingSoon(productId));
+  };
+
+  const handleAdminDeleteProduct = (productId) => {
+    setProducts(deleteProduct(productId));
+  };
+
+  const checkoutItems = directOrderItems || cart;
+
+  const categoryCounts = useMemo(
+    () => ({
+      all: products.length,
+      'organic-food': products.filter((p) => p.category === 'organic-food').length,
+      'home-essentials': products.filter((p) => p.category === 'home-essentials').length,
+    }),
+    [products]
+  );
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#FAFAF7] text-[#111D17]">
+      {/* Header, Announcement Bar & Mobile Sticky Bottom Bar */}
+      <Navbar
+        t={t}
+        lang={lang}
+        onToggleLang={toggleLanguage}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        cartCount={totalCartItems}
+        onOpenCart={() => setIsCartOpen(true)}
+        onOpenTrack={() => handleOpenTrackWithId('')}
+      />
+
+      {/* Main Content */}
+      <main className="flex-1">
+        {/* Hero Banner */}
+        <Hero
+          t={t}
+          lang={lang}
+          featuredProduct={featuredProduct}
+          onQuickView={setQuickViewProduct}
+          onOpenTrack={() => handleOpenTrackWithId('')}
+        />
+
+        {/* Shop / Catalog Section */}
+        <section id="shop" className="py-12 sm:py-16 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-brand-700">
+                {t.shop.eyebrow}
+              </span>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+                {t.shop.title}
+              </h2>
+              <p className="mt-1.5 text-xs sm:text-sm text-stone-600 max-w-xl">
+                {t.shop.subtitle}
+              </p>
+            </div>
+
+            {/* Category Filter Tabs */}
+            <div
+              role="tablist"
+              aria-label="Product Categories"
+              className="inline-flex p-1.5 rounded-2xl bg-white border border-[#E6EDE9] shadow-soft self-start md:self-auto"
+            >
+              {['all', 'home-essentials', 'organic-food'].map((cat) => {
+                const isActive = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
+                      isActive
+                        ? 'bg-brand-900 text-white shadow-xs'
+                        : 'text-[#4C6157] hover:text-brand-900 hover:bg-brand-50'
+                    }`}
+                  >
+                    <span>{t.shop.tabs[cat]}</span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${
+                        isActive ? 'bg-white/15 text-honey-300' : 'bg-[#F0F4F1] text-[#5B7066]'
+                      }`}
+                    >
+                      {categoryCounts[cat]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Active Search Indicator */}
+          {searchQuery.trim() && (
+            <div className="mb-6 flex items-center justify-between px-4 py-2.5 rounded-xl bg-brand-50 border border-brand-200/80 text-xs sm:text-sm">
+              <span className="text-brand-950 font-medium">
+                {t.shop.searchResultFor}{' '}
+                <strong className="font-extrabold">“{searchQuery.trim()}”</strong> (
+                {filteredProducts.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="font-bold text-brand-800 hover:underline"
+              >
+                {t.shop.clearSearch}
+              </button>
+            </div>
+          )}
+
+          {/* Product Grid: 2 Columns on Mobile, 4 Columns on Desktop */}
+          {filteredProducts.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-stone-200 py-16 px-4 text-center">
+              <SearchX className="w-10 h-10 text-stone-400 mx-auto mb-3" />
+              <p className="text-base font-bold text-stone-800 mb-4">{t.shop.noProducts}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveCategory('all');
+                }}
+                className="px-5 py-2.5 rounded-full bg-brand-900 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold"
+              >
+                {t.shop.resetFilters}
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+              {filteredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  t={t}
+                  lang={lang}
+                  onAddToCart={handleAddToCart}
+                  onDirectOrder={handleDirectOrder}
+                  onQuickView={setQuickViewProduct}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Trust Badges, Reviews, Footer & Floating WhatsApp */}
+        <TrustAndReviews
+          t={t}
+          lang={lang}
+          onOpenTrack={() => handleOpenTrackWithId('')}
+          onOpenAdmin={() => setIsAdminOpen(true)}
+        />
+      </main>
+
+      {/* Modals & Drawers */}
+      <ProductQuickViewModal
+        product={quickViewProduct}
+        t={t}
+        lang={lang}
+        onClose={() => setQuickViewProduct(null)}
+        onAddToCart={handleAddToCart}
+        onDirectOrder={handleDirectOrder}
+      />
+
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        cart={cart}
+        t={t}
+        lang={lang}
+        onUpdateQty={handleUpdateCartQty}
+        onRemoveItem={handleRemoveCartItem}
+        onClearCart={handleClearCart}
+        onProceedCheckout={handleProceedCartCheckout}
+      />
+
+      <CheckoutModal
+        isOpen={isCheckoutOpen}
+        items={checkoutItems}
+        t={t}
+        lang={lang}
+        onClose={() => {
+          setIsCheckoutOpen(false);
+          setDirectOrderItems(null);
+        }}
+        onSubmitOrder={handlePlaceOrder}
+        onTrackOrder={handleOpenTrackWithId}
+      />
+
+      <OrderTrackingModal
+        isOpen={isTrackOpen}
+        initialQuery={trackInitialQuery}
+        t={t}
+        lang={lang}
+        onClose={() => setIsTrackOpen(false)}
+      />
+
+      <AdminDashboardModal
+        isOpen={isAdminOpen}
+        onClose={handleCloseAdmin}
+        t={t}
+        lang={lang}
+        products={products}
+        orders={orders}
+        onUpdateOrderStatus={handleAdminUpdateOrderStatus}
+        onSaveProduct={handleAdminSaveProduct}
+        onToggleProductStock={handleAdminToggleStock}
+        onToggleComingSoon={handleAdminToggleComingSoon}
+        onDeleteProduct={handleAdminDeleteProduct}
+      />
+
+      {/* Live Toast Feedback */}
+      {toastMessage && !isCartOpen && !isCheckoutOpen && (
+        <div className="fixed top-20 right-4 z-50 animate-fade-in-scale pointer-events-none">
+          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-brand-950 text-white text-xs sm:text-sm font-bold shadow-float border border-brand-800">
+            <CheckCircle2 className="w-4 h-4 text-honey-400 shrink-0" />
+            <span>{toastMessage}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
