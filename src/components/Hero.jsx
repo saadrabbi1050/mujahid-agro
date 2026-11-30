@@ -137,7 +137,7 @@ export default function Hero({ t, lang, featuredProduct, onQuickView, onOpenTrac
 
                     <div className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md text-brand-950 text-[11px] font-extrabold shadow-sm">
                       <Star className="w-3 h-3 text-honey-500 fill-current" />
-                      <span>4.9</span>
+                      <span>{lang === 'bn' ? '৫.০/৫' : '5.0/5'}</span>
                     </div>
                   </div>
 

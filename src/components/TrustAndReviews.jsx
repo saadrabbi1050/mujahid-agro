@@ -277,15 +277,15 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
               className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-[-20deg]"
             />
 
-            <span className="relative flex items-center justify-center">
+            <span className="relative flex items-center justify-center shrink-0">
               <MessageCircle className="w-5 h-5 fill-current animate-wa-nudge group-hover:scale-110 transition-transform" />
               <span
                 aria-hidden="true"
                 className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#D9F99D] ring-2 ring-[#25D366]"
               />
             </span>
-            <span className="hidden sm:inline relative text-xs font-extrabold tracking-wide">
-              {t.whatsappTooltip}
+            <span className="relative text-xs font-extrabold tracking-wide whitespace-nowrap">
+              {lang === 'bn' ? 'হোয়াটসঅ্যাপ' : 'WhatsApp'}
             </span>
           </a>
         </div>
