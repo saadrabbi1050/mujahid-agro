@@ -225,7 +225,12 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Mail className="w-4 h-4 text-honey-300 shrink-0 mt-0.5" />
-                  <span>{STORE_CONFIG.supportEmail}</span>
+                  <a
+                    href={`mailto:${STORE_CONFIG.supportEmail}`}
+                    className="hover:text-honey-200 transition-colors break-all"
+                  >
+                    {STORE_CONFIG.supportEmail}
+                  </a>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-honey-300 shrink-0 mt-0.5" />

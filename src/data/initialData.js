@@ -4,7 +4,7 @@ export const STORE_CONFIG = {
   hotline: '+880 1836-667692',
   whatsappNumber: '8801836667692',
   bkashNumber: '01836-667692',
-  supportEmail: 'orders@mujahidagro.com',
+  supportEmail: 'Mizanur2527377@gmail.com',
   deliveryFees: {
     insideDhaka: 70,
     outsideDhaka: 130,
