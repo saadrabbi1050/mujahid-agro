@@ -45,6 +45,7 @@ export default function AdminDashboardModal({
   products,
   orders,
   onUpdateOrderStatus,
+  onDeleteOrder,
   onSaveProduct,
   onToggleProductStock,
   onToggleComingSoon,
@@ -504,8 +505,8 @@ export default function AdminDashboardModal({
                             </p>
                           </div>
 
-                          {/* Status Selector */}
-                          <div className="flex items-center gap-2">
+                          {/* Status Selector & Delete Order */}
+                          <div className="flex flex-wrap items-center gap-2">
                             <label className="text-xs font-bold text-stone-500">
                               {t.admin.orders.updateStatus}:
                             </label>
@@ -520,6 +521,19 @@ export default function AdminDashboardModal({
                                 </option>
                               ))}
                             </select>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm(`${t.admin.orders.deleteConfirm} (${order.id})`)) {
+                                  onDeleteOrder(order.id);
+                                }
+                              }}
+                              aria-label={`${t.admin.orders.deleteOrder} ${order.id}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>{t.admin.orders.deleteOrder}</span>
+                            </button>
                           </div>
                         </div>
 

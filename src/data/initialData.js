@@ -9,7 +9,7 @@ export const STORE_CONFIG = {
     insideDhaka: 70,
     outsideDhaka: 130,
   },
-  adminPin: 'admin123',
+  adminPin: 'admin1050',
 };
 
 export const INITIAL_PRODUCTS = [

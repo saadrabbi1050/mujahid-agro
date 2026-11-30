@@ -147,6 +147,13 @@ export function updateOrderStatus(orderId, newStatus) {
   return updatedOrders;
 }
 
+export function deleteOrder(orderId) {
+  const orders = getOrders();
+  const updatedOrders = orders.filter((order) => order.id !== orderId);
+  safeWrite(STORAGE_KEYS.ORDERS, updatedOrders);
+  return updatedOrders;
+}
+
 export function findOrdersByQuery(rawQuery) {
   const query = String(rawQuery || '').trim().toLowerCase();
   if (!query) return [];

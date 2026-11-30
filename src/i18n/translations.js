@@ -222,6 +222,8 @@ export const translations = {
         payment: 'Payment',
         status: 'Status',
         updateStatus: 'Update Status',
+        deleteOrder: 'Delete',
+        deleteConfirm: 'Are you sure you want to permanently delete this order?',
       },
       products: {
         title: 'Product Catalog Management',
@@ -477,6 +479,8 @@ export const translations = {
         payment: 'পেমেন্ট',
         status: 'স্ট্যাটাস',
         updateStatus: 'স্ট্যাটাস পরিবর্তন',
+        deleteOrder: 'মুছুন',
+        deleteConfirm: 'আপনি কি নিশ্চিতভাবে এই অর্ডারটি স্থায়ীভাবে মুছে ফেলতে চান?',
       },
       products: {
         title: 'প্রোডাক্ট ক্যাটালগ ম্যানেজমেন্ট',

@@ -10,6 +10,7 @@ import {
   getOrders,
   createOrder,
   updateOrderStatus,
+  deleteOrder,
   getSavedCart,
   saveCart,
   getSavedLang,
@@ -233,6 +234,10 @@ export default function App() {
     setOrders(updateOrderStatus(orderId, newStatus));
   };
 
+  const handleAdminDeleteOrder = (orderId) => {
+    setOrders(deleteOrder(orderId));
+  };
+
   const handleAdminSaveProduct = (productData) => {
     setProducts(saveProduct(productData));
   };
@@ -446,6 +451,7 @@ export default function App() {
         products={products}
         orders={orders}
         onUpdateOrderStatus={handleAdminUpdateOrderStatus}
+        onDeleteOrder={handleAdminDeleteOrder}
         onSaveProduct={handleAdminSaveProduct}
         onToggleProductStock={handleAdminToggleStock}
         onToggleComingSoon={handleAdminToggleComingSoon}
