@@ -36,9 +36,21 @@ export default function CheckoutModal({
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [copied, setCopied] = useState(false);
 
+  const resetFormFields = () => {
+    setFullName('');
+    setPhone('');
+    setEmail('');
+    setDeliveryArea('insideDhaka');
+    setAddress('');
+    setPaymentMethod('COD');
+    setBkashSender('');
+    setBkashTrxId('');
+    setError('');
+  };
+
   useEffect(() => {
     if (isOpen) {
-      setError('');
+      resetFormFields();
       setConfirmedOrder(null);
       setIsSubmitting(false);
     }
@@ -111,6 +123,7 @@ export default function CheckoutModal({
       };
 
       const created = await onSubmitOrder(orderPayload);
+      resetFormFields();
       setConfirmedOrder(created);
     } catch (err) {
       console.error(err);
@@ -268,7 +281,7 @@ export default function CheckoutModal({
             </div>
           ) : (
             /* Guest Checkout Form */
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} autoComplete="off" className="space-y-5">
               {/* Order Summary Preview */}
               <div className="rounded-2xl bg-stone-50 border border-stone-200/90 p-3.5 sm:p-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">
