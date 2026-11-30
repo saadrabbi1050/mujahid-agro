@@ -98,8 +98,12 @@ export default function Hero({ t, lang, featuredProduct, onQuickView, onOpenTrac
                 </p>
               </div>
               <div className="border-l border-brand-900/10 pl-4">
-                <p className="text-2xl sm:text-3xl font-extrabold tracking-tight text-honey-600">
-                  {t.hero.stat3Value}
+                <p className="inline-flex items-baseline gap-0.5 tracking-tight text-honey-600">
+                  <span className="text-2xl sm:text-3xl font-extrabold">{t.hero.stat3Value}</span>
+                  <span className="text-xs sm:text-sm font-bold text-honey-600/70">
+                    {t.hero.stat3Suffix}
+                  </span>
+                  <Star className="w-4 h-4 sm:w-5 sm:h-5 text-honey-500 fill-current self-center ml-1 shrink-0" />
                 </p>
                 <p className="text-[11px] sm:text-xs text-[#576B61] font-semibold mt-0.5">
                   {t.hero.stat3Label}
@@ -135,9 +139,14 @@ export default function Hero({ t, lang, featuredProduct, onQuickView, onOpenTrac
                       <span>{t.hero.featuredCardBadge}</span>
                     </div>
 
-                    <div className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md text-brand-950 text-[11px] font-extrabold shadow-sm">
-                      <Star className="w-3 h-3 text-honey-500 fill-current" />
-                      <span>{lang === 'bn' ? '৫.০/৫' : '5.0/5'}</span>
+                    <div className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md text-brand-950 shadow-sm">
+                      <Star className="w-3.5 h-3.5 text-honey-500 fill-current shrink-0" />
+                      <span className="text-xs font-extrabold leading-none">
+                        {lang === 'bn' ? '৫.০' : '5.0'}
+                      </span>
+                      <span className="text-[10px] font-bold text-[#6B7F75] leading-none">
+                        {lang === 'bn' ? '/৫' : '/5'}
+                      </span>
                     </div>
                   </div>
 
