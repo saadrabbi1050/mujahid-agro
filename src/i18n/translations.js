@@ -225,6 +225,7 @@ export const translations = {
         updateStatus: 'Update Status',
         deleteOrder: 'Delete',
         deleteConfirm: 'Are you sure you want to permanently delete this order?',
+        exportExcel: 'Export Excel',
       },
       products: {
         title: 'Product Catalog Management',
@@ -483,6 +484,7 @@ export const translations = {
         updateStatus: 'স্ট্যাটাস পরিবর্তন',
         deleteOrder: 'মুছুন',
         deleteConfirm: 'আপনি কি নিশ্চিতভাবে এই অর্ডারটি স্থায়ীভাবে মুছে ফেলতে চান?',
+        exportExcel: 'Excel ডাউনলোড',
       },
       products: {
         title: 'প্রোডাক্ট ক্যাটালগ ম্যানেজমেন্ট',

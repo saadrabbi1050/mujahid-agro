@@ -16,6 +16,7 @@ import {
   RotateCcw,
   LogOut,
   ShieldCheck,
+  Download,
 } from 'lucide-react';
 import { STORE_CONFIG } from '../data/initialData';
 
@@ -107,6 +108,85 @@ export default function AdminDashboardModal({
       order.customer.phone.toLowerCase().includes(q);
     return matchesStatus && matchesSearch;
   });
+
+  // 1-Click Excel (.csv with UTF-8 BOM + leading-zero preserved BD phone numbers)
+  const handleExportExcel = (ordersToExport) => {
+    if (!ordersToExport || ordersToExport.length === 0) return;
+
+    const escapeCsv = (val) => {
+      const str = String(val ?? '').replace(/"/g, '""');
+      return `"${str}"`;
+    };
+
+    // Preserve leading 0 on Bangladeshi phone numbers in Microsoft Excel
+    const preserveText = (val) => {
+      const cleaned = String(val ?? '').trim();
+      if (!cleaned) return '""';
+      return `"=""${cleaned.replace(/"/g, '""')}"""`;
+    };
+
+    const headers = [
+      'Order ID',
+      'Date & Time',
+      'Status',
+      'Customer Name',
+      'Phone',
+      'Email',
+      'Full Address',
+      'Delivery Area',
+      'Items',
+      'Subtotal (BDT)',
+      'Delivery Fee (BDT)',
+      'Grand Total (BDT)',
+      'Payment Method',
+      'bKash Sender',
+      'bKash TrxID',
+    ];
+
+    const rows = ordersToExport.map((order) => {
+      const itemsText = (order.items || [])
+        .map(
+          (item) =>
+            `${item.nameBn || item.nameEn} (${item.variationLabel}) x${item.quantity} = ${
+              item.price * item.quantity
+            }`
+        )
+        .join(' | ');
+
+      return [
+        escapeCsv(order.id),
+        escapeCsv(order.createdAt ? new Date(order.createdAt).toLocaleString() : ''),
+        escapeCsv(order.status),
+        escapeCsv(order.customer?.fullName || ''),
+        preserveText(order.customer?.phone || ''),
+        escapeCsv(order.customer?.email || ''),
+        escapeCsv(order.customer?.address || ''),
+        escapeCsv(
+          order.deliveryArea === 'insideDhaka' ? 'Inside Dhaka (70)' : 'Outside Dhaka (130)'
+        ),
+        escapeCsv(itemsText),
+        escapeCsv(order.subtotal ?? 0),
+        escapeCsv(order.deliveryFee ?? 0),
+        escapeCsv(order.grandTotal ?? 0),
+        escapeCsv(order.paymentMethod === 'BKASH' ? 'bKash Manual' : 'Cash on Delivery'),
+        preserveText(order.bkashDetails?.senderNumber || ''),
+        escapeCsv(order.bkashDetails?.trxId || ''),
+      ].join(',');
+    });
+
+    const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const dateTag = new Date().toISOString().slice(0, 10);
+    const statusTag = orderStatusFilter === 'All' ? 'All' : orderStatusFilter;
+    link.href = url;
+    link.download = `MujahidAgro-Orders-${statusTag}-${dateTag}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   // Product Editor Handlers
   const openCreateProduct = () => {
@@ -491,16 +571,30 @@ export default function AdminDashboardModal({
                     ))}
                   </div>
 
-                  {/* Order Search */}
-                  <div className="relative w-full md:w-72">
-                    <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={orderSearch}
-                      onChange={(e) => setOrderSearch(e.target.value)}
-                      placeholder={t.admin.orders.searchPlaceholder}
-                      className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white rounded-xl border border-stone-200 focus:border-brand-700 outline-none"
-                    />
+                  {/* Order Search & Excel Export */}
+                  <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    <div className="relative flex-1 md:w-64">
+                      <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={orderSearch}
+                        onChange={(e) => setOrderSearch(e.target.value)}
+                        placeholder={t.admin.orders.searchPlaceholder}
+                        className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white rounded-xl border border-stone-200 focus:border-brand-700 outline-none"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={filteredOrders.length === 0}
+                      onClick={() => handleExportExcel(filteredOrders)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>
+                        {t.admin.orders.exportExcel} ({filteredOrders.length})
+                      </span>
+                    </button>
                   </div>
                 </div>
 
