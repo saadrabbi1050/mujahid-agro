@@ -52,6 +52,7 @@ export default function App() {
   const [activeAdminPin, setActiveAdminPin] = useState('');
   const [isRefreshingOrders, setIsRefreshingOrders] = useState(false);
   const [cloudConnected, setCloudConnected] = useState(false);
+  const [cloudError, setCloudError] = useState('');
 
   // Subtle Toast Feedback
   const [toastMessage, setToastMessage] = useState('');
@@ -251,10 +252,19 @@ export default function App() {
     const pinToUse = pinOverride || activeAdminPin;
     if (!pinToUse) return;
     setIsRefreshingOrders(true);
+    setCloudError('');
     try {
-      const { orders: latestOrders, cloudConnected: isCloud } = await fetchOrdersFromCloud(pinToUse);
+      const {
+        orders: latestOrders,
+        cloudConnected: isCloud,
+        error: syncError,
+      } = await fetchOrdersFromCloud(pinToUse);
       setOrders(latestOrders);
       setCloudConnected(isCloud);
+      setCloudError(syncError || '');
+    } catch (err) {
+      setCloudConnected(false);
+      setCloudError(err?.message || 'Unable to connect to cloud database.');
     } finally {
       setIsRefreshingOrders(false);
     }
@@ -263,6 +273,11 @@ export default function App() {
   const handleAdminAuthenticated = (pin) => {
     setActiveAdminPin(pin);
     refreshCloudOrders(pin);
+    fetchProductsFromCloud(true).then((freshProducts) => {
+      if (Array.isArray(freshProducts) && freshProducts.length > 0) {
+        setProducts(freshProducts);
+      }
+    });
   };
 
   const handleAdminUpdateOrderStatus = async (orderId, newStatus) => {
@@ -493,6 +508,7 @@ export default function App() {
         orders={orders}
         isRefreshingOrders={isRefreshingOrders}
         cloudConnected={cloudConnected}
+        cloudError={cloudError}
         onAdminAuthenticated={handleAdminAuthenticated}
         onRefreshOrders={() => refreshCloudOrders()}
         onUpdateOrderStatus={handleAdminUpdateOrderStatus}

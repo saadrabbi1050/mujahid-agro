@@ -32,6 +32,7 @@ export default function CheckoutModal({
   const [bkashSender, setBkashSender] = useState('');
   const [bkashTrxId, setBkashTrxId] = useState('');
   const [error, setError] = useState('');
+  const [serverErrorFallback, setServerErrorFallback] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -46,6 +47,7 @@ export default function CheckoutModal({
     setBkashSender('');
     setBkashTrxId('');
     setError('');
+    setServerErrorFallback(false);
   };
 
   useEffect(() => {
@@ -127,10 +129,38 @@ export default function CheckoutModal({
       setConfirmedOrder(created);
     } catch (err) {
       console.error(err);
-      setError('Something went wrong while placing your order. Please try again.');
+      setServerErrorFallback(true);
+      setError(
+        lang === 'bn'
+          ? 'সার্ভারের সাথে সংযোগে সাময়িক সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন অথবা নিচের বাটনে ক্লিক করে সরাসরি হোয়াটসঅ্যাপে অর্ডারটি পাঠান।'
+          : 'Temporary connection issue while saving your order. Please try again or send your order directly via WhatsApp below.'
+      );
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const buildWhatsAppFallbackUrl = () => {
+    const itemLines = items
+      .map(
+        (item) =>
+          `- ${item.nameBn || item.nameEn} (${item.variationLabel}) x${item.quantity} = ৳${
+            item.price * item.quantity
+          }`
+      )
+      .join('\n');
+    const msg = [
+      'নতুন অর্ডার (MujahidAgro):',
+      `নাম: ${fullName.trim()}`,
+      `ফোন: ${phone.trim()}`,
+      `ঠিকানা: ${address.trim()}`,
+      `এলাকা: ${deliveryArea === 'insideDhaka' ? 'ঢাকার ভিতরে (৳৭০)' : 'ঢাকার বাইরে (৳১৩০)'}`,
+      `পেমেন্ট: ${paymentMethod === 'BKASH' ? `bKash (${bkashSender} / ${bkashTrxId})` : 'Cash on Delivery'}`,
+      'পণ্য:',
+      itemLines,
+      `মোট: ৳${grandTotal}`,
+    ].join('\n');
+    return `${STORE_CONFIG.whatsappUrl}?text=${encodeURIComponent(msg)}`;
   };
 
   return (
@@ -318,9 +348,25 @@ export default function CheckoutModal({
 
               {/* Error Banner */}
               {error && (
-                <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                  <span>{error}</span>
+                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium space-y-2.5">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                  {serverErrorFallback && (
+                    <a
+                      href={buildWhatsAppFallbackUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg bg-[#25D366] hover:bg-[#1FB858] text-white font-bold text-xs sm:text-sm transition-colors"
+                    >
+                      <span>
+                        {lang === 'bn'
+                          ? 'হোয়াটসঅ্যাপে ১ ক্লিকে অর্ডার পাঠান'
+                          : 'Send Order via WhatsApp (1 Tap)'}
+                      </span>
+                    </a>
+                  )}
                 </div>
               )}
 

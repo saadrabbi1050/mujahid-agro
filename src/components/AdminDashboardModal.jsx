@@ -47,6 +47,7 @@ export default function AdminDashboardModal({
   orders,
   isRefreshingOrders,
   cloudConnected,
+  cloudError,
   onAdminAuthenticated,
   onRefreshOrders,
   onUpdateOrderStatus,
@@ -389,9 +390,11 @@ export default function AdminDashboardModal({
                   <span>
                     {cloudConnected
                       ? lang === 'bn'
-                        ? 'ক্লাউড ডাটাবেজ কানেক্টেড (লাইভ)'
-                        : 'Cloud Database Synced (Live)'
-                      : 'MujahidAgro • Pure & Essentials'}
+                        ? 'PostgreSQL ক্লাউড ডাটাবেজ কানেক্টেড (লাইভ)'
+                        : 'Cloud PostgreSQL Synced (Live)'
+                      : lang === 'bn'
+                        ? 'অফলাইন / লোকাল ক্যাশ মোড'
+                        : 'Offline / Local Cache Mode'}
                   </span>
                 </p>
               </div>
@@ -451,6 +454,25 @@ export default function AdminDashboardModal({
 
           {/* Main Dashboard Content */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+            {!cloudConnected && cloudError && (
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm">
+                <div className="flex items-center gap-2 font-semibold">
+                  <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>
+                    {lang === 'bn'
+                      ? `ক্লাউড ডাটাবেজের সাথে সংযোগ পাওয়া যাচ্ছে না: ${cloudError}`
+                      : `Cloud database sync failed: ${cloudError}`}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onRefreshOrders}
+                  className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+                >
+                  {lang === 'bn' ? 'আবার চেষ্টা করুন' : 'Retry Sync'}
+                </button>
+              </div>
+            )}
             {/* TAB 1: OVERVIEW */}
             {activeTab === 'overview' && (
               <>

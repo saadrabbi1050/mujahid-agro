@@ -5,9 +5,9 @@ import { INITIAL_ORDERS, INITIAL_PRODUCTS } from '../data/initialData';
  * MujahidAgro Cloud + Local Data Service (`src/services/db.js`)
  * ============================================================================
  * Uses Vercel Serverless Functions (`/api/orders` & `/api/products`) backed by
- * Private Vercel Blob Storage so orders placed from ANY customer device appear
+ * Neon Serverless PostgreSQL so orders placed from ANY customer device appear
  * live inside the Admin Dashboard and Order Tracking from any phone or PC.
- * Automatically falls back to `localStorage` when running offline / pure static.
+ * Automatically falls back to `localStorage` on pure static / localhost previews.
  * ============================================================================
  */
 
@@ -18,6 +18,17 @@ const STORAGE_KEYS = {
   CART: 'mujahid_agro_cart_v2',
   LANG: 'mujahid_agro_lang_v2',
 };
+
+function isStaticOrLocalHost() {
+  if (typeof window === 'undefined') return true;
+  const host = window.location.hostname.toLowerCase();
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.endsWith('.github.io') ||
+    host === ''
+  );
+}
 
 function safeRead(key, fallback) {
   try {
@@ -39,7 +50,7 @@ function safeWrite(key, value) {
 
 async function apiRequest(path, options = {}) {
   const res = await fetch(path, {
-    cache: 'no-store',
+    cache: options.cache ?? 'no-store',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -54,13 +65,14 @@ async function apiRequest(path, options = {}) {
   if (!res.ok) {
     const err = new Error(data?.error || `Request failed (${res.status})`);
     err.status = res.status;
+    err.code = data?.code || null;
     throw err;
   }
   return data;
 }
 
 // ---------------------------
-// PRODUCTS CRUD (Cloud + Local Cache)
+// PRODUCTS CRUD (Cloud CDN + Local Cache)
 // ---------------------------
 
 export function getProducts() {
@@ -72,9 +84,13 @@ export function getProducts() {
   return existing;
 }
 
-export async function fetchProductsFromCloud() {
+export async function fetchProductsFromCloud(bypassCache = false) {
   try {
-    const data = await apiRequest('/api/products', { method: 'GET' });
+    const url = bypassCache ? '/api/products?fresh=1' : '/api/products';
+    const data = await apiRequest(url, {
+      method: 'GET',
+      cache: bypassCache ? 'no-store' : 'default',
+    });
     if (Array.isArray(data?.products) && data.products.length > 0) {
       safeWrite(STORAGE_KEYS.PRODUCTS, data.products);
       return data.products;
@@ -143,14 +159,14 @@ export async function deleteProduct(productId, currentProducts, adminPin) {
 }
 
 // ---------------------------
-// ORDERS CRUD & LIVE TRACKING (Cloud-First)
+// ORDERS CRUD & LIVE TRACKING (PostgreSQL Cloud-First)
 // ---------------------------
 
 export function getOrders() {
   const existing = safeRead(STORAGE_KEYS.ORDERS, null);
   if (!existing || !Array.isArray(existing)) {
     safeWrite(STORAGE_KEYS.ORDERS, INITIAL_ORDERS);
-    safeWrite(STORAGE_KEYS.ORDER_SEQ, 1000);
+    safeWrite(STORAGE_KEYS.ORDER_SEQ, 1100);
     return INITIAL_ORDERS;
   }
   return existing;
@@ -164,19 +180,27 @@ export async function fetchOrdersFromCloud(adminPin) {
     });
     if (Array.isArray(data?.orders)) {
       safeWrite(STORAGE_KEYS.ORDERS, data.orders);
-      return { orders: data.orders, cloudConnected: true };
+      return { orders: data.orders, cloudConnected: true, error: null };
     }
-    return { orders: getOrders(), cloudConnected: false };
+    return {
+      orders: getOrders(),
+      cloudConnected: false,
+      error: 'Unexpected response from cloud server.',
+    };
   } catch (err) {
     if (err.status === 401) throw err;
-    console.warn('[MujahidAgro DB] Falling back to local orders:', err.message);
-    return { orders: getOrders(), cloudConnected: false };
+    console.warn('[MujahidAgro DB] Cloud orders unavailable:', err.message);
+    return {
+      orders: getOrders(),
+      cloudConnected: false,
+      error: err.message || 'Cloud database is temporarily unavailable.',
+    };
   }
 }
 
 function generateLocalOrderId() {
   const orders = getOrders();
-  let maxSeq = safeRead(STORAGE_KEYS.ORDER_SEQ, 1000);
+  let maxSeq = safeRead(STORAGE_KEYS.ORDER_SEQ, 1100);
   orders.forEach((order) => {
     const match = String(order.id).match(/(\d+)$/);
     if (match) {
@@ -190,21 +214,39 @@ function generateLocalOrderId() {
 }
 
 export async function createOrder(orderPayload) {
-  try {
-    const data = await apiRequest('/api/orders', {
-      method: 'POST',
-      body: JSON.stringify(orderPayload),
-    });
-    if (data?.order) {
-      const updatedLocal = [data.order, ...getOrders().filter((o) => o.id !== data.order.id)];
-      safeWrite(STORAGE_KEYS.ORDERS, updatedLocal);
-      return { order: data.order, orders: updatedLocal, cloudSaved: true };
+  let lastError = null;
+
+  // Try up to 2 times so a brief Neon serverless cold-start never drops an order
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const data = await apiRequest('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify(orderPayload),
+      });
+      if (data?.order) {
+        const updatedLocal = [data.order, ...getOrders().filter((o) => o.id !== data.order.id)];
+        safeWrite(STORAGE_KEYS.ORDERS, updatedLocal);
+        return { order: data.order, orders: updatedLocal, cloudSaved: true };
+      }
+    } catch (err) {
+      lastError = err;
+      if (err.status === 400) throw err;
+      if (attempt === 1 && !isStaticOrLocalHost()) {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+      }
     }
-  } catch (err) {
-    console.warn('[MujahidAgro DB] Cloud order POST unavailable, saving locally:', err.message);
   }
 
-  // Fallback for offline / local dev without serverless API
+  // On live Vercel hosting, NEVER silently hide a backend outage into customer localStorage
+  if (!isStaticOrLocalHost()) {
+    const cloudErr = new Error(
+      lastError?.message || 'Unable to save order to server. Please try again.'
+    );
+    cloudErr.code = 'CLOUD_SAVE_FAILED';
+    throw cloudErr;
+  }
+
+  // Fallback only for offline / localhost / static GitHub Pages previews
   const orders = getOrders();
   const newOrder = {
     ...orderPayload,
