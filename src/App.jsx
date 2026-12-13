@@ -322,7 +322,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAF7] text-[#111D17]">
+    <div className="min-h-screen flex flex-col bg-[#F4F7FB] text-slate-900">
       {/* Header, Announcement Bar & Mobile Sticky Bottom Bar */}
       <Navbar
         t={t}
@@ -330,6 +330,8 @@ export default function App() {
         onToggleLang={toggleLanguage}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        products={products}
+        onSelectProduct={setQuickViewProduct}
         cartCount={totalCartItems}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenTrack={() => handleOpenTrackWithId('')}
@@ -337,35 +339,34 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {/* Hero Banner */}
+        {/* Hero Flagship Showcase */}
         <Hero
           t={t}
           lang={lang}
           featuredProduct={featuredProduct}
+          onAddToCart={handleAddToCart}
+          onDirectOrder={handleDirectOrder}
           onQuickView={setQuickViewProduct}
-          onOpenTrack={() => handleOpenTrackWithId('')}
         />
 
         {/* Shop / Catalog Section */}
-        <section id="shop" className="py-12 sm:py-16 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+        <section id="shop" className="scroll-mt-20 py-10 sm:py-14 max-w-6xl mx-auto px-3.5 sm:px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-brand-700">
+              <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-[#0F3460] to-[#0D7377] bg-clip-text text-transparent">
                 {t.shop.eyebrow}
               </span>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+              <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                 {t.shop.title}
               </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-stone-600 max-w-xl">
-                {t.shop.subtitle}
-              </p>
+              <p className="mt-1 text-xs sm:text-sm text-slate-600 max-w-xl">{t.shop.subtitle}</p>
             </div>
 
             {/* Category Filter Tabs */}
             <div
               role="tablist"
               aria-label="Product Categories"
-              className="inline-flex p-1.5 rounded-2xl bg-white border border-[#E6EDE9] shadow-soft self-start md:self-auto"
+              className="inline-flex p-1 rounded-xl bg-white border border-slate-200/90 shadow-xs self-start md:self-auto"
             >
               {['all', 'home-essentials', 'organic-food'].map((cat) => {
                 const isActive = activeCategory === cat;
@@ -376,16 +377,16 @@ export default function App() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveCategory(cat)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                       isActive
-                        ? 'bg-brand-900 text-white shadow-xs'
-                        : 'text-[#4C6157] hover:text-brand-900 hover:bg-brand-50'
+                        ? 'bg-gradient-to-r from-[#0D2B52] via-[#11467A] to-[#0E666E] text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                     }`}
                   >
                     <span>{t.shop.tabs[cat]}</span>
                     <span
-                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${
-                        isActive ? 'bg-white/15 text-honey-300' : 'bg-[#F0F4F1] text-[#5B7066]'
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
+                        isActive ? 'bg-white/20 text-amber-300' : 'bg-slate-100 text-slate-600'
                       }`}
                     >
                       {categoryCounts[cat]}
@@ -398,8 +399,8 @@ export default function App() {
 
           {/* Active Search Indicator */}
           {searchQuery.trim() && (
-            <div className="mb-6 flex items-center justify-between px-4 py-2.5 rounded-xl bg-brand-50 border border-brand-200/80 text-xs sm:text-sm">
-              <span className="text-brand-950 font-medium">
+            <div className="mb-5 flex items-center justify-between px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm">
+              <span className="text-slate-900 font-medium">
                 {t.shop.searchResultFor}{' '}
                 <strong className="font-extrabold">“{searchQuery.trim()}”</strong> (
                 {filteredProducts.length})
@@ -407,31 +408,33 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="font-bold text-brand-800 hover:underline"
+                className="font-bold text-[#0F4C75] hover:underline"
               >
                 {t.shop.clearSearch}
               </button>
             </div>
           )}
 
-          {/* Product Grid: 2 Columns on Mobile, 4 Columns on Desktop */}
+          {/* Product Grid */}
           {filteredProducts.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-stone-200 py-16 px-4 text-center">
-              <SearchX className="w-10 h-10 text-stone-400 mx-auto mb-3" />
-              <p className="text-base font-bold text-stone-800 mb-4">{t.shop.noProducts}</p>
+            <div className="bg-white rounded-xl border border-slate-200 py-14 px-4 text-center">
+              <SearchX className="w-9 h-9 text-slate-400 mx-auto mb-2.5" />
+              <p className="text-sm sm:text-base font-bold text-slate-800 mb-3.5">
+                {t.shop.noProducts}
+              </p>
               <button
                 type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setActiveCategory('all');
                 }}
-                className="px-5 py-2.5 rounded-full bg-brand-900 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold"
+                className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#0D2B52] to-[#0E666E] text-white text-xs font-bold"
               >
                 {t.shop.resetFilters}
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}

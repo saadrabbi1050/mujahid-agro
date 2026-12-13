@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { ShoppingCart, Zap, Eye, MapPin, Check, Clock } from 'lucide-react';
+import { ShoppingCart, Eye, MapPin, Check, Clock } from 'lucide-react';
+
+function getVarLabel(variation, lang) {
+  if (!variation) return '';
+  return lang === 'en'
+    ? variation.labelEn || variation.label
+    : variation.labelBn || variation.label;
+}
 
 export default function ProductCard({
   product,
@@ -44,13 +51,13 @@ export default function ProductCard({
 
   return (
     <article
-      className={`group bg-white rounded-[22px] border shadow-soft transition-all duration-300 flex flex-col overflow-hidden ${
+      className={`group bg-white rounded-xl border transition-all duration-200 flex flex-col overflow-hidden ${
         isComingSoon
-          ? 'border-[#E6EDE9]/80 opacity-95'
-          : 'border-[#DCEAE2] hover:border-brand-300 hover:shadow-card-hover hover:-translate-y-1'
+          ? 'border-slate-200/80 opacity-90'
+          : 'border-slate-200 hover:border-sky-300 hover:shadow-[0_12px_28px_-10px_rgba(11,31,58,0.12)]'
       }`}
     >
-      {/* Product Gallery Image */}
+      {/* Compact Framed Studio Image Area */}
       <div
         onClick={() => onQuickView(product)}
         role="button"
@@ -58,37 +65,43 @@ export default function ProductCard({
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') onQuickView(product);
         }}
-        className="relative aspect-square bg-[#F4F5F0] overflow-hidden cursor-pointer"
+        className={`relative p-2.5 sm:p-3 border-b border-slate-100 flex items-center justify-center cursor-pointer ${
+          isComingSoon
+            ? 'bg-gradient-to-br from-slate-100 to-slate-200/60'
+            : 'bg-gradient-to-br from-[#EAF2FB] via-[#F1F7FD] to-[#E6F4F5]'
+        }`}
       >
-        <img
-          src={product.image}
-          alt={primaryName}
-          loading="lazy"
-          className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${
-            !product.inStock ? 'grayscale opacity-70' : isComingSoon ? 'opacity-80 saturate-[0.85]' : ''
-          }`}
-        />
+        <div className="w-full max-w-[240px] aspect-[4/3] rounded-lg overflow-hidden bg-white border border-slate-200/80 shadow-2xs">
+          <img
+            src={product.image}
+            alt={primaryName}
+            loading="lazy"
+            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
+              !product.inStock
+                ? 'grayscale opacity-70'
+                : isComingSoon
+                  ? 'opacity-80 saturate-[0.85]'
+                  : ''
+            }`}
+          />
+        </div>
 
-        {isComingSoon && (
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-950/35 via-transparent to-transparent pointer-events-none" />
-        )}
-
-        {/* Top Left Status / Discount Pill */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+        {/* Top Left Status / Discount Tag */}
+        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
           {isComingSoon ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-950/90 backdrop-blur-sm text-honey-300 text-[10px] sm:text-[11px] font-extrabold shadow-sm border border-white/10">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 text-[10px] font-bold shadow-2xs">
               <Clock className="w-3 h-3" />
               <span>{t.shop.comingSoon}</span>
             </span>
           ) : (
             <>
               {discountPercent > 0 && product.inStock && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] sm:text-[11px] font-extrabold shadow-sm tracking-wide">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-gradient-to-r from-[#EA580C] to-[#D97706] text-white text-[10px] font-extrabold shadow-2xs">
                   -{discountPercent}% {t.shop.saveBadge}
                 </span>
               )}
               {!product.inStock && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-brand-950/90 text-white text-[10px] sm:text-xs font-bold">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-800 text-white text-[10px] font-bold">
                   {t.shop.outOfStock}
                 </span>
               )}
@@ -96,7 +109,7 @@ export default function ProductCard({
           )}
         </div>
 
-        {/* Top Right Quick View Button */}
+        {/* Top Right Quick View Trigger */}
         <button
           type="button"
           onClick={(e) => {
@@ -104,15 +117,10 @@ export default function ProductCard({
             onQuickView(product);
           }}
           aria-label={t.shop.viewDetails}
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-brand-900 text-brand-900 hover:text-white flex items-center justify-center shadow-sm backdrop-blur-sm transition-all"
+          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-md bg-white hover:bg-[#0F3460] text-slate-700 hover:text-white border border-slate-200 flex items-center justify-center transition-colors shadow-2xs"
         >
-          <Eye className="w-4 h-4" />
+          <Eye className="w-3.5 h-3.5" />
         </button>
-
-        {/* Category Pill Bottom Left */}
-        <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-white/92 backdrop-blur-md text-[10px] font-bold text-brand-900 border border-brand-900/10 shadow-xs">
-          {t.shop.categoryLabels[product.category] || product.category}
-        </span>
       </div>
 
       {/* Card Body */}
@@ -126,24 +134,24 @@ export default function ProductCard({
           }}
           className="cursor-pointer mb-2.5"
         >
-          <h3 className="text-sm sm:text-[15px] font-extrabold text-brand-950 group-hover:text-brand-700 transition-colors line-clamp-1 tracking-tight">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0E5A6F] mb-0.5">
+            {t.shop.categoryLabels[product.category] || product.category}
+          </span>
+          <h3 className="text-sm sm:text-[15px] font-extrabold text-slate-900 group-hover:text-[#0F3D6E] transition-colors line-clamp-1">
             {primaryName}
           </h3>
-          <p className="text-[11px] sm:text-xs text-[#64786E] font-medium line-clamp-1 mt-0.5">
-            {secondaryName}
-          </p>
+          <p className="text-[11px] text-slate-500 font-medium line-clamp-1">{secondaryName}</p>
         </div>
 
-        {/* Optional Delivery Note */}
         {deliveryNote && (
-          <div className="mb-2.5 inline-flex items-start gap-1.5 px-2.5 py-1.5 rounded-xl bg-honey-50 border border-honey-200/80 text-honey-700 text-[10px] sm:text-[11px] font-semibold leading-tight">
-            <MapPin className="w-3.5 h-3.5 text-honey-600 shrink-0 mt-0.5" />
+          <div className="mb-2.5 inline-flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-800 text-[10px] sm:text-[11px] font-semibold leading-tight">
+            <MapPin className="w-3 h-3 shrink-0 mt-0.5" />
             <span>{deliveryNote}</span>
           </div>
         )}
 
-        {/* Variation Selector Pills */}
-        <div className="flex flex-wrap gap-1.5 mb-3.5">
+        {/* Variation Selector */}
+        <div className="flex flex-wrap gap-1.5 mb-3">
           {product.variations.map((variation, idx) => {
             const isSelected = idx === safeIdx;
             return (
@@ -151,32 +159,32 @@ export default function ProductCard({
                 key={variation.id || variation.label}
                 type="button"
                 onClick={() => setSelectedVarIdx(idx)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold border transition-all ${
+                className={`px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold border transition-all ${
                   isSelected
                     ? isComingSoon
-                      ? 'bg-[#E6EFEA] text-brand-900 border-brand-200'
-                      : 'bg-brand-900 text-white border-brand-900 shadow-xs'
-                    : 'bg-[#F4F6F4] text-[#3B4F45] border-[#E1EAE5] hover:border-brand-400 hover:bg-brand-50'
+                      ? 'bg-slate-200 text-slate-800 border-slate-300'
+                      : 'bg-gradient-to-r from-[#0D2B52] to-[#0E666E] text-white border-transparent shadow-2xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-sky-300'
                 }`}
               >
-                {variation.label}
+                {getVarLabel(variation, lang)}
               </button>
             );
           })}
         </div>
 
-        {/* Price & Action Footer */}
-        <div className="mt-auto pt-2 border-t border-[#F0F4F1]">
-          <div className="flex items-baseline gap-2 mb-3">
+        {/* Price & Actions */}
+        <div className="mt-auto pt-2.5 border-t border-slate-100">
+          <div className="flex items-baseline gap-2 mb-2.5">
             <span
-              className={`text-lg sm:text-[21px] font-extrabold tabular-nums ${
-                isComingSoon ? 'text-[#5C7066]' : 'text-brand-950'
+              className={`text-lg sm:text-xl font-extrabold tabular-nums ${
+                isComingSoon ? 'text-slate-500' : 'text-[#0B2545]'
               }`}
             >
               ৳{activeVariation?.price}
             </span>
             {activeVariation?.oldPrice > activeVariation?.price && (
-              <span className="text-xs sm:text-sm text-[#8B9D94] line-through font-semibold tabular-nums">
+              <span className="text-xs text-slate-400 line-through font-medium tabular-nums">
                 ৳{activeVariation.oldPrice}
               </span>
             )}
@@ -186,21 +194,21 @@ export default function ProductCard({
             <button
               type="button"
               disabled
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold bg-[#F2F6F4] text-[#4C6257] border border-[#DCE7E1] cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed"
             >
-              <Clock className="w-3.5 h-3.5 text-honey-600 shrink-0" />
+              <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
               <span>{t.shop.comingSoon}</span>
             </button>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               <button
                 type="button"
                 disabled={!canOrder}
                 onClick={handleAdd}
-                className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold border transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-[11px] sm:text-xs font-bold border transition-colors active:scale-[0.98] disabled:opacity-50 ${
                   justAdded
-                    ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-brand-50 hover:bg-brand-100 text-brand-900 border-brand-200/90'
+                    ? 'bg-teal-600 text-white border-teal-600'
+                    : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
                 }`}
               >
                 {justAdded ? (
@@ -210,7 +218,7 @@ export default function ProductCard({
                   </>
                 ) : (
                   <>
-                    <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
+                    <ShoppingCart className="w-3.5 h-3.5 text-[#0F4C81] shrink-0" />
                     <span className="truncate">{t.shop.addToCart}</span>
                   </>
                 )}
@@ -220,9 +228,8 @@ export default function ProductCard({
                 type="button"
                 disabled={!canOrder}
                 onClick={handleDirectOrder}
-                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-900 hover:bg-brand-950 text-white shadow-xs transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-[11px] sm:text-xs font-extrabold bg-gradient-to-r from-[#EA580C] to-[#D97706] hover:from-[#DC4C06] hover:to-[#C26A04] text-white shadow-2xs transition-all active:scale-[0.98] disabled:opacity-50"
               >
-                <Zap className="w-3.5 h-3.5 text-honey-400 shrink-0" />
                 <span className="truncate">{t.shop.orderNow}</span>
               </button>
             </div>

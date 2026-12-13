@@ -227,6 +227,7 @@ export default function AdminDashboardModal({
           ? {
               ...v,
               [field]: field === 'label' ? value : Number(value) || 0,
+              ...(field === 'label' ? { labelBn: value, labelEn: value } : {}),
             }
           : v
       );

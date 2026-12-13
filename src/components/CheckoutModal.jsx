@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
-  Truck,
   Banknote,
   Smartphone,
   CheckCircle2,
@@ -13,6 +12,8 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { STORE_CONFIG } from '../data/initialData';
+import { BD_LOCATIONS } from '../data/bdLocations';
+import LocationSelector from './LocationSelector';
 
 export default function CheckoutModal({
   isOpen,
@@ -26,8 +27,9 @@ export default function CheckoutModal({
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [deliveryArea, setDeliveryArea] = useState('insideDhaka');
-  const [address, setAddress] = useState('');
+  const [selectedDistrictId, setSelectedDistrictId] = useState('');
+  const [selectedAreaId, setSelectedAreaId] = useState('');
+  const [streetLandmark, setStreetLandmark] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('COD');
   const [bkashSender, setBkashSender] = useState('');
   const [bkashTrxId, setBkashTrxId] = useState('');
@@ -41,8 +43,9 @@ export default function CheckoutModal({
     setFullName('');
     setPhone('');
     setEmail('');
-    setDeliveryArea('insideDhaka');
-    setAddress('');
+    setSelectedDistrictId('');
+    setSelectedAreaId('');
+    setStreetLandmark('');
     setPaymentMethod('COD');
     setBkashSender('');
     setBkashTrxId('');
@@ -58,14 +61,43 @@ export default function CheckoutModal({
     }
   }, [isOpen]);
 
+  const districtObj = useMemo(
+    () => BD_LOCATIONS.find((d) => d.id === selectedDistrictId) || null,
+    [selectedDistrictId]
+  );
+
+  const areaObj = useMemo(
+    () => districtObj?.areas.find((a) => a.id === selectedAreaId) || null,
+    [districtObj, selectedAreaId]
+  );
+
+  // Automatic Delivery Zone & Fee Calculation from Selected District + Thana/Upazila
+  const resolvedZone = useMemo(() => {
+    if (!districtObj || !areaObj) return null;
+    return areaObj.zone; // 'insideDhaka' (70) or 'outsideDhaka' (130)
+  }, [districtObj, areaObj]);
+
   if (!isOpen) return null;
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const deliveryFee =
-    deliveryArea === 'insideDhaka'
+    resolvedZone === 'insideDhaka'
       ? STORE_CONFIG.deliveryFees.insideDhaka
-      : STORE_CONFIG.deliveryFees.outsideDhaka;
+      : resolvedZone === 'outsideDhaka'
+        ? STORE_CONFIG.deliveryFees.outsideDhaka
+        : 0;
   const grandTotal = subtotal + deliveryFee;
+
+  const composeFullAddress = () => {
+    const landmark = streetLandmark.trim();
+    if (districtObj && areaObj) {
+      return `${landmark}, থানা/এলাকা: ${areaObj.bn}, জেলা: ${districtObj.bn}`;
+    }
+    if (districtObj) {
+      return `${landmark}, জেলা: ${districtObj.bn}`;
+    }
+    return landmark;
+  };
 
   const handleCopyId = () => {
     if (!confirmedOrder?.id) return;
@@ -90,18 +122,45 @@ export default function CheckoutModal({
       setError(t.checkout.validation.phoneInvalid);
       return;
     }
-    if (email.trim() && !emailRegex.test(email.trim())) {
-      setError(t.checkout.validation.emailInvalid);
+    if (!districtObj) {
+      setError(
+        lang === 'bn'
+          ? 'অনুগ্রহ করে আপনার জেলা নির্বাচন করুন।'
+          : 'Please select your delivery district.'
+      );
       return;
     }
-    if (!address.trim() || address.trim().length < 6) {
-      setError(t.checkout.validation.addressRequired);
+    if (!areaObj) {
+      setError(
+        lang === 'bn'
+          ? 'অনুগ্রহ করে আপনার থানা / উপজেলা বা এলাকা নির্বাচন করুন।'
+          : 'Please select your Thana / Upazila / Area.'
+      );
+      return;
+    }
+    if (!streetLandmark.trim() || streetLandmark.trim().length < 3) {
+      setError(
+        lang === 'bn'
+          ? 'অনুগ্রহ করে বাসা/রোড অথবা বাজার/গ্রামের নাম লিখুন।'
+          : 'Please enter your house/road or bazar/village landmark.'
+      );
+      return;
+    }
+    if (email.trim() && !emailRegex.test(email.trim())) {
+      setError(t.checkout.validation.emailInvalid);
       return;
     }
     if (paymentMethod === 'BKASH' && (!bkashSender.trim() || !bkashTrxId.trim())) {
       setError(t.checkout.validation.bkashRequired);
       return;
     }
+
+    const finalDeliveryArea = resolvedZone || 'outsideDhaka';
+    const finalDeliveryFee =
+      finalDeliveryArea === 'insideDhaka'
+        ? STORE_CONFIG.deliveryFees.insideDhaka
+        : STORE_CONFIG.deliveryFees.outsideDhaka;
+    const finalGrandTotal = subtotal + finalDeliveryFee;
 
     setIsSubmitting(true);
     try {
@@ -110,10 +169,10 @@ export default function CheckoutModal({
           fullName: fullName.trim(),
           phone: cleanPhone,
           email: email.trim(),
-          address: address.trim(),
+          address: composeFullAddress(),
         },
-        deliveryArea,
-        deliveryFee,
+        deliveryArea: finalDeliveryArea,
+        deliveryFee: finalDeliveryFee,
         paymentMethod,
         bkashDetails:
           paymentMethod === 'BKASH'
@@ -121,7 +180,7 @@ export default function CheckoutModal({
             : null,
         items,
         subtotal,
-        grandTotal,
+        grandTotal: finalGrandTotal,
       };
 
       const created = await onSubmitOrder(orderPayload);
@@ -153,8 +212,8 @@ export default function CheckoutModal({
       'নতুন অর্ডার (MujahidAgro):',
       `নাম: ${fullName.trim()}`,
       `ফোন: ${phone.trim()}`,
-      `ঠিকানা: ${address.trim()}`,
-      `এলাকা: ${deliveryArea === 'insideDhaka' ? 'ঢাকার ভিতরে (৳৭০)' : 'ঢাকার বাইরে (৳১৩০)'}`,
+      `ঠিকানা: ${composeFullAddress()}`,
+      `এলাকা: ${resolvedZone === 'insideDhaka' ? 'ঢাকা সিটি (৳৭০)' : 'ঢাকার বাইরে (৳১৩০)'}`,
       `পেমেন্ট: ${paymentMethod === 'BKASH' ? `bKash (${bkashSender} / ${bkashTrxId})` : 'Cash on Delivery'}`,
       'পণ্য:',
       itemLines,
@@ -165,7 +224,7 @@ export default function CheckoutModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/55 backdrop-blur-xs overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -173,64 +232,64 @@ export default function CheckoutModal({
         aria-modal="true"
         aria-label={t.checkout.title}
         onClick={(e) => e.stopPropagation()}
-        className="animate-fade-in-scale relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[93vh] flex flex-col"
+        className="animate-fade-in-scale relative w-full max-w-2xl bg-white rounded-2xl border border-[#E2E0D8] shadow-2xl overflow-hidden my-auto max-h-[93vh] flex flex-col"
       >
         {/* Top Modal Header */}
-        <div className="px-5 sm:px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/80">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <div>
-            <h2 className="text-lg font-extrabold text-stone-900">
+            <h2 className="text-base sm:text-lg font-extrabold text-[#151A17]">
               {confirmedOrder ? t.checkout.confirmation.badge : t.checkout.title}
             </h2>
             {!confirmedOrder && (
-              <p className="text-xs text-stone-500 mt-0.5">{t.checkout.subtitle}</p>
+              <p className="text-xs text-[#646D68] mt-0.5">{t.checkout.subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close checkout"
-            className="w-8 h-8 rounded-full hover:bg-stone-200/70 text-stone-600 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-lg hover:bg-[#ECEAE3] text-[#454E49] flex items-center justify-center transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
         <div className="overflow-y-auto p-5 sm:p-6">
           {confirmedOrder ? (
-            /* Premium Order Confirmation Screen */
+            /* Order Confirmation Screen */
             <div className="text-center py-2 space-y-5">
-              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center ring-8 ring-emerald-50">
-                <CheckCircle2 className="w-9 h-9" />
+              <div className="w-14 h-14 mx-auto rounded-full bg-[#EAF5EE] text-[#184A34] flex items-center justify-center border border-[#CBE4D5]">
+                <CheckCircle2 className="w-8 h-8" />
               </div>
 
               <div>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-stone-900">
+                <h3 className="text-xl sm:text-2xl font-extrabold text-[#151A17]">
                   {t.checkout.confirmation.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-stone-600 mt-1.5 max-w-md mx-auto">
+                <p className="text-xs sm:text-sm text-[#565F5A] mt-1.5 max-w-md mx-auto">
                   {t.checkout.confirmation.subtitle}
                 </p>
               </div>
 
               {/* Order ID Box */}
-              <div className="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-brand-50 border border-brand-200">
+              <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#F4F8F5] border border-[#D4E6DC]">
                 <div className="text-left">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-700">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#184A34]">
                     {t.checkout.confirmation.orderIdLabel}
                   </span>
-                  <span className="text-xl font-extrabold text-brand-950 tracking-tight">
+                  <span className="text-lg sm:text-xl font-extrabold text-[#151A17] tracking-tight">
                     {confirmedOrder.id}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyId}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-brand-100 border border-brand-200 text-xs font-bold text-brand-900 transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#EDF5F0] border border-[#D4E6DC] text-xs font-bold text-[#184A34] transition-colors"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 text-[#1F8A58]" />
                       <span>{t.checkout.confirmation.copied}</span>
                     </>
                   ) : (
@@ -242,44 +301,43 @@ export default function CheckoutModal({
                 </button>
               </div>
 
-              {/* Invoice Email Dispatch Notice */}
               {confirmedOrder.customer.email && (
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-medium">
-                  <Mail className="w-4 h-4 text-brand-700 shrink-0" />
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F5F4EF] text-[#454E49] text-xs font-medium">
+                  <Mail className="w-3.5 h-3.5 text-[#184A34] shrink-0" />
                   <span>
                     {t.checkout.confirmation.invoiceSent}{' '}
-                    <strong className="text-stone-900">{confirmedOrder.customer.email}</strong>
+                    <strong className="text-[#151A17]">{confirmedOrder.customer.email}</strong>
                   </span>
                 </div>
               )}
 
               {/* Confirmation Summary Card */}
-              <div className="text-left bg-stone-50 rounded-2xl border border-stone-200 p-4 space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">
+              <div className="text-left bg-[#F8F7F3] rounded-xl border border-[#E5E3DC] p-4 space-y-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#646D68]">
                   {t.checkout.confirmation.summaryTitle}
                 </h4>
-                <div className="divide-y divide-stone-200/80 text-xs sm:text-sm">
+                <div className="divide-y divide-[#E5E3DC] text-xs sm:text-sm">
                   {confirmedOrder.items.map((item) => (
                     <div
                       key={`${item.productId}-${item.variationId}`}
                       className="py-2 flex items-center justify-between gap-2"
                     >
-                      <span className="text-stone-700 font-medium">
+                      <span className="text-[#2D3531] font-medium">
                         {lang === 'bn' ? item.nameBn : item.nameEn} ({item.variationLabel}) ×{' '}
                         {item.quantity}
                       </span>
-                      <span className="font-bold text-stone-900">
+                      <span className="font-bold text-[#151A17]">
                         ৳{item.price * item.quantity}
                       </span>
                     </div>
                   ))}
                 </div>
-                <div className="pt-2 border-t border-stone-200 space-y-1 text-xs sm:text-sm">
-                  <div className="flex justify-between text-stone-600">
+                <div className="pt-2 border-t border-[#E5E3DC] space-y-1 text-xs sm:text-sm">
+                  <div className="flex justify-between text-[#565F5A]">
                     <span>{t.checkout.deliveryCharge}</span>
                     <span>৳{confirmedOrder.deliveryFee}</span>
                   </div>
-                  <div className="flex justify-between text-base font-extrabold text-brand-950 pt-1">
+                  <div className="flex justify-between text-base font-extrabold text-[#151A17] pt-1">
                     <span>{t.checkout.grandTotal}</span>
                     <span>৳{confirmedOrder.grandTotal}</span>
                   </div>
@@ -287,7 +345,7 @@ export default function CheckoutModal({
               </div>
 
               {/* Action Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -295,29 +353,29 @@ export default function CheckoutModal({
                     onClose();
                     onTrackOrder(id);
                   }}
-                  className="inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-bold text-sm transition-colors"
+                  className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F4EF] border border-[#D8D6CE] text-[#1D2420] font-bold text-xs sm:text-sm transition-colors"
                 >
-                  <PackageSearch className="w-4 h-4" />
+                  <PackageSearch className="w-4 h-4 text-[#184A34]" />
                   <span>{t.checkout.confirmation.trackThisOrder}</span>
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="py-3 px-5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-sm transition-colors"
+                  className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#184A34] hover:bg-[#123827] text-white font-bold text-xs sm:text-sm transition-colors"
                 >
-                  {t.checkout.confirmation.continueShopping}
+                  <span>{t.checkout.confirmation.continueShopping}</span>
                 </button>
               </div>
             </div>
           ) : (
             /* Guest Checkout Form */
-            <form onSubmit={handleSubmit} autoComplete="off" className="space-y-5">
+            <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
               {/* Order Summary Preview */}
-              <div className="rounded-2xl bg-stone-50 border border-stone-200/90 p-3.5 sm:p-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">
+              <div className="rounded-xl bg-[#F8F7F3] border border-[#E5E3DC] p-3.5">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#646D68] mb-2">
                   {t.checkout.orderSummary} ({items.reduce((s, i) => s + i.quantity, 0)})
                 </h3>
-                <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-32 overflow-y-auto pr-1">
                   {items.map((item) => (
                     <div
                       key={`${item.productId}-${item.variationId}`}
@@ -327,18 +385,18 @@ export default function CheckoutModal({
                         <img
                           src={item.image}
                           alt={item.nameEn}
-                          className="w-10 h-10 rounded-lg object-cover shrink-0 bg-stone-200"
+                          className="w-10 h-10 rounded-lg object-cover shrink-0 bg-[#ECEAE3] border border-[#E2E0D8]"
                         />
                         <div className="min-w-0">
-                          <p className="font-bold text-stone-900 truncate">
+                          <p className="font-bold text-[#151A17] truncate">
                             {lang === 'bn' ? item.nameBn : item.nameEn}
                           </p>
-                          <p className="text-[11px] text-stone-500">
+                          <p className="text-[11px] text-[#646D68]">
                             {item.variationLabel} × {item.quantity}
                           </p>
                         </div>
                       </div>
-                      <span className="font-bold text-stone-900 shrink-0">
+                      <span className="font-bold text-[#151A17] shrink-0 tabular-nums">
                         ৳{item.price * item.quantity}
                       </span>
                     </div>
@@ -358,7 +416,7 @@ export default function CheckoutModal({
                       href={buildWhatsAppFallbackUrl()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg bg-[#25D366] hover:bg-[#1FB858] text-white font-bold text-xs sm:text-sm transition-colors"
+                      className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg bg-[#1E9E54] hover:bg-[#198747] text-white font-bold text-xs sm:text-sm transition-colors"
                     >
                       <span>
                         {lang === 'bn'
@@ -372,13 +430,13 @@ export default function CheckoutModal({
 
               {/* Customer Details Grid */}
               <div className="space-y-3.5">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-500">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#646D68]">
                   {t.checkout.customerInfo}
                 </h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1">
+                    <label className="block text-xs font-bold text-[#2D3531] mb-1">
                       {t.checkout.fullName} *
                     </label>
                     <input
@@ -387,11 +445,11 @@ export default function CheckoutModal({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder={t.checkout.fullNamePlaceholder}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:border-brand-700 focus:ring-2 focus:ring-brand-100 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#D8D6CE] focus:border-[#184A34] outline-none transition-colors"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1">
+                    <label className="block text-xs font-bold text-[#2D3531] mb-1">
                       {t.checkout.phone} *
                     </label>
                     <input
@@ -400,13 +458,27 @@ export default function CheckoutModal({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder={t.checkout.phonePlaceholder}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:border-brand-700 focus:ring-2 focus:ring-brand-100 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#D8D6CE] focus:border-[#184A34] outline-none transition-colors"
                     />
                   </div>
                 </div>
 
+                {/* Pro Searchable Cascading Location Picker (District -> Thana/Upazila + GPS + Auto Fee) */}
+                <LocationSelector
+                  lang={lang}
+                  selectedDistrictId={selectedDistrictId}
+                  selectedAreaId={selectedAreaId}
+                  streetLandmark={streetLandmark}
+                  onSelectDistrict={setSelectedDistrictId}
+                  onSelectArea={setSelectedAreaId}
+                  onChangeStreetLandmark={setStreetLandmark}
+                  deliveryFee={deliveryFee}
+                  resolvedZone={resolvedZone}
+                />
+
+                {/* Optional Email */}
                 <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">
+                  <label className="block text-xs font-bold text-[#2D3531] mb-1">
                     {t.checkout.email}
                   </label>
                   <input
@@ -414,115 +486,51 @@ export default function CheckoutModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={t.checkout.emailPlaceholder}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:border-brand-700 focus:ring-2 focus:ring-brand-100 outline-none transition-all"
+                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#D8D6CE] focus:border-[#184A34] outline-none transition-colors"
                   />
                 </div>
 
-                {/* Delivery Area Toggle */}
+                {/* Payment Method Selection */}
                 <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                    {t.checkout.deliveryArea} *
-                  </label>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setDeliveryArea('insideDhaka')}
-                      className={`p-3 rounded-xl border-2 text-left transition-all flex items-center justify-between ${
-                        deliveryArea === 'insideDhaka'
-                          ? 'border-brand-800 bg-brand-50/70 text-brand-950'
-                          : 'border-stone-200 hover:border-stone-300 text-stone-700'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Truck className="w-4 h-4 text-brand-700 shrink-0" />
-                        <span className="text-xs sm:text-sm font-bold">
-                          {t.checkout.insideDhaka}
-                        </span>
-                      </div>
-                      <span className="text-xs sm:text-sm font-extrabold text-brand-900">
-                        {t.checkout.insideDhakaFee}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setDeliveryArea('outsideDhaka')}
-                      className={`p-3 rounded-xl border-2 text-left transition-all flex items-center justify-between ${
-                        deliveryArea === 'outsideDhaka'
-                          ? 'border-brand-800 bg-brand-50/70 text-brand-950'
-                          : 'border-stone-200 hover:border-stone-300 text-stone-700'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Truck className="w-4 h-4 text-honey-600 shrink-0" />
-                        <span className="text-xs sm:text-sm font-bold">
-                          {t.checkout.outsideDhaka}
-                        </span>
-                      </div>
-                      <span className="text-xs sm:text-sm font-extrabold text-brand-900">
-                        {t.checkout.outsideDhakaFee}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Full Address */}
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">
-                    {t.checkout.fullAddress} *
-                  </label>
-                  <textarea
-                    rows={2}
-                    required
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder={t.checkout.fullAddressPlaceholder}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:border-brand-700 focus:ring-2 focus:ring-brand-100 outline-none transition-all resize-none"
-                  />
-                </div>
-
-                {/* Payment Method */}
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1.5">
+                  <label className="block text-xs font-bold text-[#2D3531] mb-1.5">
                     {t.checkout.paymentMethod} *
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('COD')}
-                      className={`p-3 rounded-xl border-2 text-left transition-all ${
+                      className={`p-3 rounded-xl border text-left transition-colors ${
                         paymentMethod === 'COD'
-                          ? 'border-brand-800 bg-brand-50/70'
-                          : 'border-stone-200 hover:border-stone-300'
+                          ? 'border-[#184A34] bg-[#F3F8F5] ring-1 ring-[#184A34]'
+                          : 'border-[#DFDDD6] hover:border-[#B9B6AC]'
                       }`}
                     >
-                      <div className="flex items-center gap-2 font-bold text-sm text-stone-900">
-                        <Banknote className="w-4 h-4 text-brand-700" />
+                      <div className="flex items-center gap-2 font-bold text-sm text-[#151A17]">
+                        <Banknote className="w-4 h-4 text-[#184A34]" />
                         <span>{t.checkout.cod}</span>
                       </div>
-                      <p className="text-[11px] text-stone-500 mt-0.5">{t.checkout.codDesc}</p>
+                      <p className="text-[11px] text-[#646D68] mt-0.5">{t.checkout.codDesc}</p>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('BKASH')}
-                      className={`p-3 rounded-xl border-2 text-left transition-all ${
+                      className={`p-3 rounded-xl border text-left transition-colors ${
                         paymentMethod === 'BKASH'
-                          ? 'border-pink-600 bg-pink-50/60'
-                          : 'border-stone-200 hover:border-stone-300'
+                          ? 'border-pink-600 bg-pink-50/50 ring-1 ring-pink-600'
+                          : 'border-[#DFDDD6] hover:border-[#B9B6AC]'
                       }`}
                     >
-                      <div className="flex items-center gap-2 font-bold text-sm text-stone-900">
+                      <div className="flex items-center gap-2 font-bold text-sm text-[#151A17]">
                         <Smartphone className="w-4 h-4 text-pink-600" />
                         <span>{t.checkout.bkash}</span>
                       </div>
-                      <p className="text-[11px] text-stone-500 mt-0.5">{t.checkout.bkashDesc}</p>
+                      <p className="text-[11px] text-[#646D68] mt-0.5">{t.checkout.bkashDesc}</p>
                     </button>
                   </div>
 
-                  {/* bKash Manual Fields */}
                   {paymentMethod === 'BKASH' && (
-                    <div className="mt-3 p-3.5 rounded-xl bg-pink-50/70 border border-pink-200 space-y-3">
+                    <div className="mt-3 p-3.5 rounded-xl bg-pink-50/60 border border-pink-200 space-y-2.5">
                       <p className="text-xs font-medium text-pink-900 leading-relaxed">
                         {t.checkout.bkashInstruction}
                       </p>
@@ -558,18 +566,24 @@ export default function CheckoutModal({
               </div>
 
               {/* Price Totals Box */}
-              <div className="rounded-2xl bg-brand-950 text-white p-4 space-y-2">
-                <div className="flex justify-between text-xs sm:text-sm text-brand-200">
+              <div className="rounded-xl bg-gradient-to-r from-[#091D36] via-[#0F3866] to-[#0C5E67] text-white p-4 space-y-2">
+                <div className="flex justify-between text-xs sm:text-sm text-sky-100/85">
                   <span>{t.checkout.subtotal}</span>
-                  <span className="font-semibold text-white">৳{subtotal}</span>
+                  <span className="font-semibold text-white tabular-nums">৳{subtotal}</span>
                 </div>
-                <div className="flex justify-between text-xs sm:text-sm text-brand-200">
+                <div className="flex justify-between text-xs sm:text-sm text-sky-100/85">
                   <span>{t.checkout.deliveryCharge}</span>
-                  <span className="font-semibold text-white">৳{deliveryFee}</span>
+                  <span className="font-semibold text-white tabular-nums">
+                    {resolvedZone
+                      ? `৳${deliveryFee}`
+                      : lang === 'bn'
+                        ? 'লোকেশন সিলেক্ট করুন'
+                        : 'Select location'}
+                  </span>
                 </div>
                 <div className="pt-2 border-t border-white/15 flex items-center justify-between">
                   <span className="text-sm sm:text-base font-bold">{t.checkout.grandTotal}</span>
-                  <span className="text-xl sm:text-2xl font-extrabold text-honey-400">
+                  <span className="text-xl sm:text-2xl font-extrabold text-amber-300 tabular-nums">
                     ৳{grandTotal}
                   </span>
                 </div>
@@ -579,9 +593,9 @@ export default function CheckoutModal({
               <button
                 type="submit"
                 disabled={isSubmitting || items.length === 0}
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-sm sm:text-base shadow-md transition-all active:scale-[0.99] disabled:opacity-60"
+                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#D97706] hover:from-[#DC4C06] hover:to-[#C26A04] text-white font-extrabold text-sm sm:text-base shadow-[0_10px_22px_-6px_rgba(234,88,12,0.45)] transition-all active:scale-[0.99] disabled:opacity-60"
               >
-                <ShieldCheck className="w-5 h-5 text-honey-300" />
+                <ShieldCheck className="w-4 h-4 text-white" />
                 <span>
                   {isSubmitting
                     ? t.checkout.placingOrder

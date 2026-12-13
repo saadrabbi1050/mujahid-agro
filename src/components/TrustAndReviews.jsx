@@ -5,16 +5,15 @@ import {
   Truck,
   RefreshCcw,
   Star,
-  CheckCircle2,
+  Check,
   PhoneCall,
   Mail,
   MapPin,
   Clock,
-  MessageCircle,
-  Quote,
 } from 'lucide-react';
 import { CUSTOMER_REVIEWS, STORE_CONFIG } from '../data/initialData';
 import BackToTopButton from './BackToTopButton';
+import WhatsAppIcon from './WhatsAppIcon';
 
 export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
   const trustIcons = [Leaf, Banknote, Truck, RefreshCcw];
@@ -49,34 +48,33 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
 
   return (
     <>
-      {/* Signature Fresh Botanical Trust Promise Section */}
-      <section className="relative overflow-hidden py-14 sm:py-20 bg-gradient-to-br from-[#1A5D3E] via-[#21724C] to-[#175337] text-white">
-        <div className="pointer-events-none absolute -top-24 right-12 w-80 h-80 rounded-full bg-honey-400/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-12 w-80 h-80 rounded-full bg-brand-400/10 blur-3xl" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-[0.16em] text-honey-300">
+      {/* Midnight-Sapphire to Ocean-Teal Gradient Service Promise Section */}
+      <section className="py-12 sm:py-16 bg-gradient-to-br from-[#081A33] via-[#0E325D] to-[#0C5760] text-white">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6">
+          <div className="max-w-xl mb-8">
+            <span className="inline-block px-2.5 py-0.5 rounded-md bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider text-amber-300">
               {t.trust.eyebrow}
             </span>
-            <h2 className="mt-3 text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <h2 className="mt-2 text-xl sm:text-2xl font-extrabold text-white tracking-tight">
               {t.trust.title}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {t.trust.items.map((item, idx) => {
               const Icon = trustIcons[idx] || Leaf;
               return (
                 <div
                   key={item.title}
-                  className="p-6 rounded-2xl bg-white/[0.06] backdrop-blur-sm border border-white/10 hover:bg-white/[0.09] hover:border-honey-400/30 transition-all"
+                  className="p-5 rounded-xl bg-white/[0.07] border border-white/12 hover:bg-white/[0.11] transition-colors"
                 >
-                  <div className="w-12 h-12 rounded-2xl bg-honey-400/15 text-honey-300 border border-honey-400/25 flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5" />
+                  <div className="w-9 h-9 rounded-lg bg-amber-400/15 border border-amber-300/25 text-amber-300 flex items-center justify-center mb-3.5">
+                    <Icon className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-extrabold text-white mb-2">{item.title}</h3>
-                  <p className="text-xs sm:text-sm text-brand-100/80 leading-relaxed">
+                  <h3 className="text-sm sm:text-[15px] font-extrabold text-white mb-1.5">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-[13px] text-sky-100/80 leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
@@ -86,61 +84,57 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
         </div>
       </section>
 
-      {/* Editorial Customer Reviews Section */}
-      <section className="py-14 sm:py-20 bg-[#FAFAF7]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-honey-600">
-              {t.reviews.eyebrow}
-            </span>
-            <h2 className="mt-2 text-2xl sm:text-4xl font-extrabold text-brand-950 tracking-tight">
-              {t.reviews.title}
-            </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-[#52665C]">{t.reviews.subtitle}</p>
+      {/* Authentic Customer Feedback Section */}
+      <section className="py-10 sm:py-14 bg-[#F4F7FB]">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
+                {t.reviews.eyebrow}
+              </span>
+              <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                {t.reviews.title}
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-600">{t.reviews.subtitle}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {CUSTOMER_REVIEWS.map((review) => (
               <article
                 key={review.id}
-                className="relative bg-white rounded-[22px] p-6 border border-[#E6EDE9] shadow-soft hover:shadow-card transition-all flex flex-col justify-between"
+                className="bg-white rounded-xl p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between"
               >
-                <Quote className="w-8 h-8 text-brand-100 absolute top-5 right-5 pointer-events-none" />
-
                 <div>
-                  <div className="flex items-center gap-2.5 mb-4">
-                    <div className="flex items-center gap-0.5 text-honey-500">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-0.5 text-amber-500">
                       {Array.from({ length: review.rating }).map((_, i) => (
-                        <Star key={i} className="w-4 h-4 fill-current" />
+                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
                       ))}
                     </div>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-800 bg-brand-50 border border-brand-200/70 px-2.5 py-0.5 rounded-full">
-                      <CheckCircle2 className="w-3 h-3 text-brand-600" />
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0E5470] bg-sky-50 border border-sky-200/70 px-2 py-0.5 rounded-md">
+                      <Check className="w-3 h-3 stroke-[2.5]" />
                       {t.reviews.verified}
                     </span>
                   </div>
 
-                  <p className="text-sm text-[#2E3F37] leading-relaxed mb-5">
+                  <p className="text-xs sm:text-[13.5px] text-slate-700 leading-relaxed mb-4">
                     “{lang === 'bn' ? review.commentBn : review.commentEn}”
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[#EFF4F1] space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-extrabold text-brand-950">
-                        {lang === 'bn' ? review.nameBn : review.nameEn}
-                      </p>
-                      <p className="text-xs text-[#64786E] font-medium">
-                        {lang === 'bn' ? review.locationBn : review.locationEn}
-                      </p>
-                    </div>
-                  </div>
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                   <div>
-                    <span className="inline-block text-[11px] font-bold text-brand-800 bg-[#F3F7F5] border border-[#DCE8E1] px-2.5 py-1 rounded-lg">
-                      {lang === 'bn' ? review.productBn : review.productEn}
-                    </span>
+                    <p className="text-xs sm:text-sm font-bold text-slate-900">
+                      {lang === 'bn' ? review.nameBn : review.nameEn}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {lang === 'bn' ? review.locationBn : review.locationEn}
+                    </p>
                   </div>
+                  <span className="text-[10px] font-semibold text-[#0F3D6E] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+                    {lang === 'bn' ? review.productBn : review.productEn}
+                  </span>
                 </div>
               </article>
             ))}
@@ -148,41 +142,41 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
         </div>
       </section>
 
-      {/* Fresh Organic Green Footer */}
-      <footer className="bg-gradient-to-b from-[#1F704A] to-[#185B3C] text-emerald-50 pt-14 pb-24 md:pb-10 border-t border-emerald-400/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/15">
+      {/* Deep Midnight Navy Gradient Footer */}
+      <footer className="bg-gradient-to-b from-[#081A33] to-[#051021] text-slate-200 pt-12 pb-24 md:pb-10 border-t border-white/10">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-9 border-b border-white/10">
             {/* Brand Column */}
-            <div className="md:col-span-5 space-y-3.5">
+            <div className="md:col-span-5 space-y-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center">
-                  <Leaf className="w-5 h-5 text-honey-300" />
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#103A6B] to-[#0D6E72] border border-white/15 flex items-center justify-center">
+                  <Leaf className="w-4 h-4 text-amber-300" />
                 </div>
                 <div>
-                  <span className="block text-lg font-extrabold text-white tracking-tight">
-                    Mujahid<span className="text-honey-300">Agro</span>
+                  <span className="block text-base font-extrabold text-white tracking-tight">
+                    Mujahid<span className="text-amber-400">Agro</span>
                   </span>
-                  <span className="block text-[10px] uppercase tracking-[0.16em] text-emerald-100/90 font-bold">
+                  <span className="block text-[10px] uppercase tracking-wider text-sky-200/75 font-semibold">
                     {t.tagline}
                   </span>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm text-emerald-50/90 leading-relaxed max-w-sm">
+              <p className="text-xs sm:text-[13px] text-slate-300/85 leading-relaxed max-w-sm">
                 {t.footer.about}
               </p>
             </div>
 
             {/* Quick Links */}
-            <div className="md:col-span-3 space-y-3">
-              <h4 className="text-xs font-extrabold uppercase tracking-[0.15em] text-honey-300">
+            <div className="md:col-span-3 space-y-2.5">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
                 {t.footer.quickLinks}
               </h4>
-              <ul className="space-y-2.5 text-sm font-medium">
+              <ul className="space-y-2 text-xs sm:text-sm font-medium">
                 <li>
                   <button
                     type="button"
                     onClick={() => scrollTo('home')}
-                    className="text-emerald-50/90 hover:text-white transition-colors"
+                    className="text-slate-300 hover:text-white transition-colors"
                   >
                     {t.nav.home}
                   </button>
@@ -191,7 +185,7 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
                   <button
                     type="button"
                     onClick={() => scrollTo('shop')}
-                    className="text-emerald-50/90 hover:text-white transition-colors"
+                    className="text-slate-300 hover:text-white transition-colors"
                   >
                     {t.nav.shop}
                   </button>
@@ -200,7 +194,7 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
                   <button
                     type="button"
                     onClick={onOpenTrack}
-                    className="text-emerald-50/90 hover:text-white transition-colors"
+                    className="text-slate-300 hover:text-white transition-colors"
                   >
                     {t.nav.trackOrder}
                   </button>
@@ -209,35 +203,35 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
             </div>
 
             {/* Contact Info */}
-            <div className="md:col-span-4 space-y-3">
-              <h4 className="text-xs font-extrabold uppercase tracking-[0.15em] text-honey-300">
+            <div className="md:col-span-4 space-y-2.5">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
                 {t.footer.contact}
               </h4>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-emerald-50/95">
+              <ul className="space-y-2 text-xs sm:text-[13px] text-slate-300">
                 <li className="flex items-start gap-2.5">
-                  <PhoneCall className="w-4 h-4 text-honey-300 shrink-0 mt-0.5" />
+                  <PhoneCall className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <a
                     href={`tel:${STORE_CONFIG.hotline.replace(/\s+/g, '')}`}
-                    className="hover:text-honey-200 font-bold text-white"
+                    className="hover:text-amber-300 font-bold text-white"
                   >
                     {STORE_CONFIG.hotline}
                   </a>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <Mail className="w-4 h-4 text-honey-300 shrink-0 mt-0.5" />
+                  <Mail className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <a
                     href={`mailto:${STORE_CONFIG.supportEmail}`}
-                    className="hover:text-honey-200 transition-colors break-all"
+                    className="hover:text-amber-300 transition-colors break-all"
                   >
                     {STORE_CONFIG.supportEmail}
                   </a>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-honey-300 shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <span>{t.footer.address}</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <Clock className="w-4 h-4 text-honey-300 shrink-0 mt-0.5" />
+                  <Clock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <span>{t.footer.hours}</span>
                 </li>
               </ul>
@@ -245,7 +239,7 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
           </div>
 
           {/* Bottom Bar (Invisible 5-Tap Admin Trigger on Copyright) */}
-          <div className="pt-6 flex items-center justify-center sm:justify-between text-xs text-emerald-100/85">
+          <div className="pt-5 flex items-center justify-center sm:justify-between text-xs text-slate-400">
             <p onClick={handleSecretCopyrightTap} className="select-none cursor-default">
               © {new Date().getFullYear()} {STORE_CONFIG.brandName}. {t.footer.rights}
             </p>
@@ -253,7 +247,7 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
         </div>
       </footer>
 
-      {/* Floating Bottom-Right Action Stack (Back to Top + WhatsApp) */}
+      {/* Floating Bottom-Right Action Stack (Circular Scroll-Fill Back to Top + Animated WhatsApp) */}
       <div className="fixed right-4 bottom-20 md:bottom-6 z-30 flex flex-col items-end gap-3 pointer-events-none">
         <BackToTopButton lang={lang} />
 
@@ -283,14 +277,14 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
             />
 
             <span className="relative flex items-center justify-center shrink-0">
-              <MessageCircle className="w-5 h-5 fill-current animate-wa-nudge group-hover:scale-110 transition-transform" />
+              <WhatsAppIcon className="w-5 h-5 animate-wa-nudge group-hover:scale-110 transition-transform" />
               <span
                 aria-hidden="true"
                 className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#D9F99D] ring-2 ring-[#25D366]"
               />
             </span>
             <span className="relative text-xs font-extrabold tracking-wide whitespace-nowrap">
-              {lang === 'bn' ? 'হোয়াটসঅ্যাপ' : 'WhatsApp'}
+              WhatsApp
             </span>
           </a>
         </div>

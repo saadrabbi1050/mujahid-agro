@@ -12,7 +12,7 @@ import { INITIAL_ORDERS, INITIAL_PRODUCTS } from '../data/initialData';
  */
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'mujahid_agro_products_v2',
+  PRODUCTS: 'mujahid_agro_products_v4',
   ORDERS: 'mujahid_agro_orders_v2',
   ORDER_SEQ: 'mujahid_agro_order_seq_v2',
   CART: 'mujahid_agro_cart_v2',

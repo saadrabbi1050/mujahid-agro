@@ -3,6 +3,7 @@ export const STORE_CONFIG = {
   tagline: 'Pure & Essentials',
   hotline: '+880 1836-667692',
   whatsappNumber: '8801836667692',
+  whatsappUrl: 'https://wa.me/8801836667692',
   bkashNumber: '01836-667692',
   supportEmail: 'Mizanur2527377@gmail.com',
   deliveryFees: {
@@ -43,7 +44,22 @@ export const INITIAL_PRODUCTS = [
     deliveryNoteEn: '',
     deliveryNoteBn: '',
     variations: [
-      { id: 'magic-cage-std', label: '1 Pc (Standard)', price: 400, oldPrice: 500 },
+      {
+        id: 'magic-cage-small',
+        label: 'ছোট খাঁচা',
+        labelBn: 'ছোট খাঁচা',
+        labelEn: 'Small Cage',
+        price: 400,
+        oldPrice: 500,
+      },
+      {
+        id: 'magic-cage-large',
+        label: 'বড় খাঁচা',
+        labelBn: 'বড় খাঁচা',
+        labelEn: 'Large Cage',
+        price: 500,
+        oldPrice: 650,
+      },
     ],
   },
   {

@@ -28,9 +28,10 @@
 
   body {
     overflow-x: hidden;
-    background-color: #FAFAF7;
-    color: #111D17;
+    background-color: #F4F7FB;
+    color: #0F172A;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
@@ -41,16 +42,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4F5F0;
+  background: #EEF2F7;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C6D6CE;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8EC1A7;
+  background: #94A3B8;
 }
 
 @keyframes slideInRight {
