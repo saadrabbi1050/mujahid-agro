@@ -62,8 +62,8 @@ export default function Navbar({
 
   const whatsappUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
     lang === 'bn'
-      ? 'আসসালামু আলাইকুম, আমি মুজাহিদ এগ্রো থেকে পণ্য অর্ডার করতে চাই।'
-      : 'Hello MujahidAgro, I would like to inquire about your products.'
+      ? 'আসসালামু আলাইকুম, আমি ইঁদুরের ম্যাজিক খাঁচা অর্ডার করতে চাই। (ছোট খাঁচা ৳৪০০ / বড় খাঁচা ৳৫০০)'
+      : 'Assalamu Alaikum, I would like to order the Rat Magic Cage (Small ৳400 / Large ৳500).'
   )}`;
 
   const scrollToSection = (id) => {
@@ -201,7 +201,23 @@ export default function Navbar({
       {/* Midnight Navy -> Ocean Teal Gradient Top Utility Bar */}
       <div className="bg-gradient-to-r from-[#091D36] via-[#0F3A68] to-[#0C606A] text-slate-100 text-[11px] sm:text-xs py-2 px-3 border-b border-white/10">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-          <p className="font-medium tracking-normal truncate">{t.announcement}</p>
+          {/* Desktop / Tablet: Clean full static line */}
+          <p className="hidden sm:block font-medium tracking-normal truncate">{t.announcement}</p>
+
+          {/* Mobile: Smooth Seamless Right-to-Left Marquee */}
+          <div className="sm:hidden flex-1 min-w-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+            <div className="animate-announcement-marquee">
+              <span className="font-medium tracking-normal whitespace-nowrap pr-10">
+                {t.announcement}
+              </span>
+              <span
+                aria-hidden="true"
+                className="font-medium tracking-normal whitespace-nowrap pr-10"
+              >
+                {t.announcement}
+              </span>
+            </div>
+          </div>
 
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <a

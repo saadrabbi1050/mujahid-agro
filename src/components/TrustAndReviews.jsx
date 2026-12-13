@@ -37,8 +37,8 @@ export default function TrustAndReviews({ t, lang, onOpenTrack, onOpenAdmin }) {
 
   const whatsappUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
     lang === 'bn'
-      ? 'আসসালামু আলাইকুম, আমি মুজাহিদ এগ্রো-র পণ্য সম্পর্কে জানতে চাই।'
-      : 'Hello MujahidAgro, I need assistance with an order.'
+      ? 'আসসালামু আলাইকুম, আমি ইঁদুরের ম্যাজিক খাঁচা অর্ডার করতে চাই। (ছোট খাঁচা ৳৪০০ / বড় খাঁচা ৳৫০০)'
+      : 'Assalamu Alaikum, I would like to order the Rat Magic Cage (Small ৳400 / Large ৳500).'
   )}`;
 
   const scrollTo = (id) => {

@@ -125,6 +125,25 @@
   }
 }
 
+@keyframes announcementMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-announcement-marquee {
+  display: flex;
+  width: max-content;
+  animation: announcementMarquee 16s linear infinite;
+}
+
+.animate-announcement-marquee:hover {
+  animation-play-state: paused;
+}
+
 .animate-wa-ripple {
   animation: waRipple 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
@@ -142,6 +161,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-announcement-marquee,
   .animate-wa-ripple,
   .animate-wa-ripple-delay,
   .animate-wa-nudge,
