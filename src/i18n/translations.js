@@ -17,7 +17,7 @@ export const translations = {
       badge: 'In Stock • Nationwide Cash on Delivery',
       headline: 'Rat Magic Cage — Poison-Free Home Rat Solution',
       subheadline:
-        'Heavy-duty auto-entry wire mesh trap that catches multiple rats continuously without poison or resetting. Available in Small and Large sizes.',
+        'Heavy-duty auto-entry trap that catches multiple rats continuously without poison or resetting. Available in Small and Large sizes.',
       ctaPrimary: 'Order Now',
       ctaSecondary: 'Track Order',
       stat1Value: '৳70 / ৳130',

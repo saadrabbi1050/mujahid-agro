@@ -26,19 +26,19 @@ export const INITIAL_PRODUCTS = [
     badgeEn: 'Hot Bestseller',
     badgeBn: 'বেস্টসেলার',
     descriptionEn:
-      'Original heavy-duty Rat Magic Cage engineered with a smart auto-entry trap mechanism that catches multiple rats continuously without resetting. Built from rust-resistant galvanized steel mesh — 100% poison-free and completely safe for kitchens, homes, and storerooms.',
+      'Original heavy-duty Rat Magic Cage engineered with a smart auto-entry trap mechanism that catches multiple rats continuously without resetting. Strong, durable build — 100% poison-free and completely safe for kitchens, homes, and storerooms.',
     descriptionBn:
-      'অরিজিনাল হেভি ডিউটি ইঁদুরের ম্যাজিক খাঁচা — একবার সেট করলেই কোনো বিষ বা বারবার সেট করার ঝামেলা ছাড়াই একসাথে একাধিক ইঁদুর অটোমেটিক ঢুকে আটকে যাবে। মজবুত মরিচারোধী স্টিলের তারে তৈরি, যা আপনার ঘরবাড়ি, রান্নাঘর ও গুদামঘরের জন্য সম্পূর্ণ নিরাপদ ও দীর্ঘস্থায়ী।',
+      'অরিজিনাল হেভি ডিউটি ইঁদুরের ম্যাজিক খাঁচা — একবার সেট করলেই কোনো বিষ বা বারবার সেট করার ঝামেলা ছাড়াই একসাথে একাধিক ইঁদুর অটোমেটিক ঢুকে আটকে যাবে। মজবুত ও টেকসই ডিজাইনে তৈরি, যা আপনার ঘরবাড়ি, রান্নাঘর ও গুদামঘরের জন্য সম্পূর্ণ নিরাপদ ও দীর্ঘস্থায়ী।',
     benefitsEn: [
       'Smart magic auto-lock entry — catches multiple rats in one setup',
       '100% poison-free and safe around children, food, and household pets',
-      'Heavy-duty galvanized steel wire mesh built for years of reuse',
+      'Strong, heavy-duty & durable build made for years of reuse',
       'Easy to clean, washable, and ready to use straight out of the box',
     ],
     benefitsBn: [
       'স্মার্ট ম্যাজিক অটো-এন্ট্রি সিস্টেম — একবার টোপ দিলেই একাধিক ইঁদুর ধরা পড়বে',
       '১০০% বিষমুক্ত — বাড়ির শিশু, খাবার ও পোষা প্রাণীর জন্য সম্পূর্ণ নিরাপদ',
-      'মজবুত ও মরিচারোধী গ্যালভানাইজড স্টিলের তার — বহু বছর নিশ্চিন্তে ব্যবহারযোগ্য',
+      'মজবুত ও টেকসই গঠন — বহু বছর নিশ্চিন্তে ব্যবহারযোগ্য',
       'খুব সহজে ধোয়া ও বারবার ব্যবহারযোগ্য, কোনো ঝামেলা ছাড়াই সাথে সাথে ব্যবহার করুন',
     ],
     deliveryNoteEn: '',
@@ -180,7 +180,7 @@ export const CUSTOMER_REVIEWS = [
     productEn: 'Rat Magic Cage',
     productBn: 'ইঁদুরের ম্যাজিক খাঁচা',
     commentEn:
-      'Truly works like magic! I set it up in the kitchen at night and caught 3 rats by morning without using any toxic poison. Heavy steel build and super fast delivery.',
+      'Truly works like magic! I set it up in the kitchen at night and caught 3 rats by morning without using any toxic poison. Very sturdy build and super fast delivery.',
     commentBn:
       'সত্যিই ম্যাজিকের মতো কাজ করে! রাতে রান্নাঘরে রেখে দিয়েছিলাম, সকালের আগেই কোনো বিষ ছাড়াই ৩টা ইঁদুর আটকে গেছে। খাঁচাটা অনেক মজবুত আর ডেলিভারিও খুব দ্রুত পেয়েছি।',
   },
@@ -194,9 +194,9 @@ export const CUSTOMER_REVIEWS = [
     productEn: 'Rat Magic Cage',
     productBn: 'ইঁদুরের ম্যাজিক খাঁচা',
     commentEn:
-      'Ordered 2 pieces for my home and shop. Much stronger wire quality than local market traps and completely safe around kids. Worth every Taka at ৳400!',
+      'Ordered 2 pieces for my home and shop. Much stronger build quality than local market traps and completely safe around kids. Worth every Taka at ৳400!',
     commentBn:
-      'বাসা আর দোকানের জন্য ২টা নিয়েছিলাম। বাজারের সাধারণ খাঁচার চেয়ে তারের মান অনেক ভালো এবং বাচ্চাদের জন্য সম্পূর্ণ নিরাপদ। ৪০০ টাকায় সেরা মানের পণ্য!',
+      'বাসা আর দোকানের জন্য ২টা নিয়েছিলাম। বাজারের সাধারণ খাঁচার চেয়ে এটার মান অনেক ভালো এবং বাচ্চাদের জন্য সম্পূর্ণ নিরাপদ। ৪০০ টাকায় সেরা মানের পণ্য!',
   },
   {
     id: 'rev-3',

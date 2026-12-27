@@ -7,8 +7,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Muspana Gomati"', '"Plus Jakarta Sans"', '"Hind Siliguri"', 'system-ui', 'sans-serif'],
-        bangla: ['"Muspana Gomati"', '"Hind Siliguri"', '"Plus Jakarta Sans"', 'sans-serif'],
+        sans: ['"Hind Siliguri"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        bangla: ['"Hind Siliguri"', '"Plus Jakarta Sans"', 'sans-serif'],
       },
       colors: {
         ivory: {

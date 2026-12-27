@@ -2,27 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: 'Muspana Gomati';
-  src: url('./assets/fonts/MuspanaGomati-Regular.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
-}
-
-@font-face {
-  font-family: 'Muspana Gomati';
-  src: url('./assets/fonts/MuspanaGomati-Italic.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
-}
-
 @layer base {
   html {
-    font-family: 'Muspana Gomati', 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif;
+    font-family: 'Hind Siliguri', 'Plus Jakarta Sans', system-ui, sans-serif;
     scroll-behavior: smooth;
   }
 

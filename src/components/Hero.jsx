@@ -130,7 +130,7 @@ export default function Hero({
                     </span>
                     <span className="text-white/30">•</span>
                     <span className="font-medium">
-                      {lang === 'bn' ? 'অরিজিনাল স্টিল নেট খাঁচা' : 'Galvanized Steel Mesh'}
+                      {lang === 'bn' ? 'অরিজিনাল ম্যাজিক খাঁচা' : 'Original Magic Cage'}
                     </span>
                     <button
                       type="button"
