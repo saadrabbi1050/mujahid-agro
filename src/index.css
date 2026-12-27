@@ -4,7 +4,7 @@
 
 @layer base {
   html {
-    font-family: 'Hind Siliguri', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', system-ui, sans-serif;
     scroll-behavior: smooth;
   }
 

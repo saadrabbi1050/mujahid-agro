@@ -7,8 +7,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Hind Siliguri"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        bangla: ['"Hind Siliguri"', '"Plus Jakarta Sans"', 'sans-serif'],
+        sans: ['"Noto Sans Bengali"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        bangla: ['"Noto Sans Bengali"', '"Plus Jakarta Sans"', 'sans-serif'],
       },
       colors: {
         ivory: {
