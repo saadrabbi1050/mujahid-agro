@@ -135,7 +135,7 @@ export const INITIAL_PRODUCTS = [
     id: 'prod-fresh-milk',
     category: 'organic-food',
     nameEn: 'Fresh Farm Milk',
-    nameBn: 'খাঁটি গরুর দুধ',
+    nameBn: 'গরুর খাঁটি দুধ',
     image: './images/fresh-milk.svg',
     inStock: true,
     comingSoon: true,
